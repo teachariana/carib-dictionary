@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Carib ↔ English Dictionary</title>
+<style>
+  body { font-family: sans-serif; max-width: 720px; margin: 1.5rem auto; padding: 0 1rem; background: #f4f6f5; color: #1f2933; }
+  header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+  h1 { color: #1b4332; margin: 0; font-size: 1.5rem; }
+  .card { background: #fff; padding: 1.2rem; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); margin-bottom: 1rem; }
+  input, select, textarea { width: 100%; padding: 0.6rem; margin: 0.3rem 0 0.8rem; border: 1px solid #cbd2d9; border-radius: 5px; box-sizing: border-box; font-size: 1rem; }
+  button { background: #2d6a4f; color: #fff; border: none; padding: 0.6rem 1rem; border-radius: 5px; font-weight: bold; cursor: pointer; }
+  button:hover { background: #1b4332; }
+  .outline { background: transparent; color: #2d6a4f; border: 1.5px solid #2d6a4f; }
+  .sm { padding: 0.3rem 0.6rem; font-size: 0.85rem; }
+  .edit { background: #3b82f6; }
+  .del { background: #dc2626; }
+  .chars { display: flex; gap: 0.4rem; margin: 0.3rem 0; }
+  .cbtn { background: #e9ecef; color: #111; border: 1px solid #ced4da; padding: 0.35rem 0.8rem; font-size: 1.1rem; }
+  .item { border-bottom: 1px solid #e4e7eb; padding: 0.8rem 0; display: flex; justify-content: space-between; gap: 1rem; }
+  .item:last-child { border-bottom: none; }
+  .carib { font-size: 1.2rem; font-weight: bold; color: #1b4332; }
+  .pos { font-size: 0.85rem; color: #616e7c; font-style: italic; }
+  .ex { font-size: 0.9rem; background: #f8f9fa; padding: 0.4rem; border-left: 3px solid #52b788; margin-top: 0.3rem; }
+  .meta { font-size: 0.75rem; color: #829ab1; margin-top: 0.3rem; }
+  .hidden { display: none; }
+  #banner { padding: 0.7rem; border-radius: 5px; margin-bottom: 1rem; text-align: center; font-weight: bold; }
+  .loading { background: #e0f2fe; color: #0369a1; }
+  .success { background: #dcfce7; color: #15803d; }
+  .error { background: #fee2e2; color: #b91c1c; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Carib ↔ English Dictionary</h1>
+  <button type="button" id="loginBtn" class="outline">Contributor Login</button>
+</header>
+
+<div id="banner" class="hidden"></div>
+
+<div id="pinBox" class="card hidden">
+  <label><strong>Enter Contributor PIN:</strong></label>
+  <div style="display:flex; gap:0.5rem; margin-top:0.4rem;">
+    <input type="password" id="pinField" placeholder="PIN" style="margin:0;">
+    <button type="button" id="unlockBtn">Unlock</button>
+    <button type="button" id="cancelPinBtn" class="outline">Cancel</button>
+  </div>
+</div>
+
+<div id="panel" class="card hidden">
+  <h3 id="formTitle" style="margin-top:0; color:#1b4332;">Add a New Word</h3>
+  <form id="wordForm">
+    <input type="hidden" id="editId">
+    <label><strong>Carib Word *</strong></label>
+    <div class="chars">
+      <button type="button" class="cbtn" data-c="í">í</button>
+      <button type="button" class="cbtn" data-c="ó">ó</button>
+      <button type="button" class="cbtn" data-c="ï">ï</button>
+      <button type="button" class="cbtn" data-c="’">’</button>
+    </div>
+    <input type="text" id="caribIn" required placeholder="Carib word...">
+    <label><strong>English Translation *</strong></label>
+    <input type="text" id="engIn" required placeholder="English meaning...">
+    <label><strong>Part of Speech</strong></label>
+    <select id="posIn">
+      <option value="noun">Noun</option>
+      <option value="verb">Verb</option>
+      <option value="adjective">Adjective</option>
+      <option value="adverb">Adverb</option>
+      <option value="phrase">Phrase</option>
+      <option value="other">Other</option>
+    </select>
+    <label><strong>Example / Notes</strong></label>
+    <textarea id="exIn" rows="2"></textarea>
+    <label><strong>Your Name</strong></label>
+    <input type="text" id="byIn" placeholder="Contributor name">
+    <div style="display:flex; gap:0.5rem;">
+      <button type="submit" id="saveBtn" style="flex:1;">Save Word</button>
+      <button type="button" id="cancelEditBtn" class="outline hidden">Cancel</button>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <input type="text" id="search" placeholder="Search Carib or English...">
+  <div id="count" style="font-size:0.85rem; color:#616e7c; margin-bottom:0.5rem;">Loading...</div>
+  <div id="list"></div>
+</div>
+
+<script>
+const API = "https://script.google.com/macros/s/AKfycbySs8GuOM1C8GcC1xmZ6T9AR4Ao9-CWBcTCjBVjODP0EQB0bJfQhbjh8XcAwOZs3HUs/exec";
+let words = [], pin = sessionStorage.getItem("cpin") || "", activeIn = document.getElementById("caribIn");
+
+document.getElementById("caribIn").onfocus = e => activeIn = e.target;
+document.getElementById("exIn").onfocus = e => activeIn = e.target;
+
+document.querySelectorAll(".cbtn").forEach(b => b.onclick = () => {
+  const c = b.dataset.c, s = activeIn.selectionStart || 0, e = activeIn.selectionEnd || 0;
+  activeIn.value = activeIn.value.slice(0, s) + c + activeIn.value.slice(e);
+  activeIn.focus();
+  activeIn.selectionStart = activeIn.selectionEnd = s + c.length;
+});
+
+function msg(t, cls) {
+  const b = document.getElementById("banner");
+  b.textContent = t; b.className = cls; b.classList.remove("hidden");
+  if (cls !== "loading") setTimeout(() => b.classList.add("hidden"), 4000);
+}
+
+function toggleLogin() {
+  if (pin) {
+    pin = ""; sessionStorage.removeItem("cpin");
+    document.getElementById("panel").classList.add("hidden");
+    document.getElementById("pinBox").classList.add("hidden");
+    document.getElementById("loginBtn").textContent = "Contributor Login";
+    render();
+  } else {
+    document.getElementById("pinBox").classList.toggle("hidden");
+    document.getElementById("pinField").focus();
+  }
+}
+
+document.getElementById("loginBtn").onclick = toggleLogin;
+document.getElementById("cancelPinBtn").onclick = toggleLogin;
+document.getElementById("unlockBtn").onclick = () => {
+  const v = document.getElementById("pinField").value.trim();
+  if (!v) return msg("Enter a PIN", "error");
+  pin = v; sessionStorage.setItem("cpin", pin);
+  document.getElementById("pinField").value = "";
+  document.getElementById("pinBox").classList.add("hidden");
+  document.getElementById("panel").classList.remove("hidden");
+  document.getElementById("loginBtn").textContent = "Lock / Log Out";
+  render();
+};
+
+if (pin) {
+  document.getElementById("panel").classList.remove("hidden");
+  document.getElementById("loginBtn").textContent = "Lock / Log Out";
+}
+
+async function load() {
+  try {
+    const r = await fetch(API), d = await r.json();
+    if (d.status === "success") {
+      words = d.words.sort((a, b) => a.carib.localeCompare(b.carib));
+      render();
+    }
+  } catch { msg("Failed to load dictionary.", "error"); }
+}
+
+document.getElementById("wordForm").onsubmit = async e => {
+  e.preventDefault();
+  const id = document.getElementById("editId").value;
+  msg(id ? "Updating..." : "Saving...", "loading");
+  try {
+    const r = await fetch(API, {
+      method: "POST",
+      body: JSON.stringify({
+        pin, action: id ? "edit" : "add", id,
+        carib: document.getElementById("caribIn").value.trim(),
+        english: document.getElementById("engIn").value.trim(),
+        pos: document.getElementById("posIn").value,
+        example: document.getElementById("exIn").value.trim(),
+        addedBy: document.getElementById("byIn").value.trim()
+      })
+    });
+    const res = await r.json();
+    if (res.status === "success") { msg(res.message, "success"); resetForm(); load(); }
+    else { msg(res.message, "error"); if (res.message.includes("PIN")) toggleLogin(); }
+  } catch { msg("Error saving word.", "error"); }
+};
+
+function editWord(id) {
+  const w = words.find(x => x.id === id);
+  if (!w) return;
+  document.getElementById("editId").value = w.id;
+  document.getElementById("caribIn").value = w.carib;
+  document.getElementById("engIn").value = w.english;
+  document.getElementById("posIn").value = w.pos || "noun";
+  document.getElementById("exIn").value = w.example || "";
+  document.getElementById("byIn").value = w.addedBy || "";
+  document.getElementById("formTitle").textContent = "Editing: " + w.carib;
+  document.getElementById("saveBtn").textContent = "Update Word";
+  document.getElementById("cancelEditBtn").classList.remove("hidden");
+  window.scrollTo(0, 0);
+}
+
+function resetForm() {
+  document.getElementById("wordForm").reset();
+  document.getElementById("editId").value = "";
+  document.getElementById("formTitle").textContent = "Add a New Word";
+  document.getElementById("saveBtn").textContent = "Save Word";
+  document.getElementById("cancelEditBtn").classList.add("hidden");
+}
+document.getElementById("cancelEditBtn").onclick = resetForm;
+
+async function delWord(id, term) {
+  if (!confirm('Delete "' + term + '"?')) return;
+  msg("Deleting...", "loading");
+  try {
+    const r = await fetch(API, { method: "POST", body: JSON.stringify({ pin, action: "delete", id }) });
+    const res = await r.json();
+    if (res.status === "success") { msg(res.message, "success"); load(); }
+    else msg(res.message, "error");
+  } catch { msg("Error deleting.", "error"); }
+}
+
+function render() {
+  const q = document.getElementById("search").value.toLowerCase().trim();
+  const f = words.filter(w => w.carib.toLowerCase().includes(q) || w.english.toLowerCase().includes(q));
+  document.getElementById("count").textContent = `Showing ${f.length} of ${words.length} entries`;
+  document.getElementById("list").innerHTML = f.length ? f.map(w => `
+    <div class="item">
+      <div>
+        <div><span class="carib">${w.carib}</span> <span class="pos">(${w.pos})</span></div>
+        <div>${w.english}</div>
+        ${w.example ? `<div class="ex">${w.example}</div>` : ""}
+        ${w.addedBy ? `<div class="meta">Added by ${w.addedBy}</div>` : ""}
+      </div>
+      ${pin ? `<div style="display:flex;gap:0.3rem;">
+        <button type="button" class="sm edit" onclick="editWord('${w.id}')">Edit</button>
+        <button type="button" class="sm del" onclick="delWord('${w.id}','${w.carib.replace(/'/g,"\'")}')">Delete</button>
+      </div>` : ""}
+    </div>`).join("") : "<p style='color:#616e7c;'>No matching words found.</p>";
+}
+
+document.getElementById("search").oninput = render;
+load();
+</script>
+</body>
+</html>
