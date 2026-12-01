@@ -75,7 +75,8 @@
     <label><strong>Example / Notes</strong></label>
     <textarea id="exIn" rows="2"></textarea>
     <label><strong>Your Name</strong></label>
-    <input type="text" id="byIn" placeholder="Contributor name">
+    <input type="text" id="byIn" list="nameList" placeholder="Tap to pick or type your name">
+    <datalist id="nameList"></datalist>
     <div style="display:flex; gap:0.5rem;">
       <button type="submit" id="saveBtn" style="flex:1;">Save Word</button>
       <button type="button" id="cancelEditBtn" class="outline hidden">Cancel</button>
@@ -93,6 +94,7 @@
 const API = "https://script.google.com/macros/s/AKfycbySs8GuOM1C8GcC1xmZ6T9AR4Ao9-CWBcTCjBVjODP0EQB0bJfQhbjh8XcAwOZs3HUs/exec";
 let words = [], pin = sessionStorage.getItem("cpin") || "", activeIn = document.getElementById("caribIn");
 
+document.getElementById("byIn").value = localStorage.getItem("cname") || "";
 document.getElementById("caribIn").onfocus = e => activeIn = e.target;
 document.getElementById("exIn").onfocus = e => activeIn = e.target;
 
@@ -140,11 +142,17 @@ if (pin) {
   document.getElementById("loginBtn").textContent = "Lock / Log Out";
 }
 
+function updateNameList() {
+  const names = [...new Set(words.map(w => w.addedBy).filter(n => n && n !== "Batch Import"))];
+  document.getElementById("nameList").innerHTML = names.map(n => `<option value="${n}">`).join("");
+}
+
 async function load() {
   try {
     const r = await fetch(API), d = await r.json();
     if (d.status === "success") {
       words = d.words.sort((a, b) => a.carib.localeCompare(b.carib));
+      updateNameList();
       render();
     }
   } catch { msg("Failed to load dictionary.", "error"); }
@@ -153,6 +161,8 @@ async function load() {
 document.getElementById("wordForm").onsubmit = async e => {
   e.preventDefault();
   const id = document.getElementById("editId").value;
+  const byVal = document.getElementById("byIn").value.trim();
+  if (byVal) localStorage.setItem("cname", byVal);
   msg(id ? "Updating..." : "Saving...", "loading");
   try {
     const r = await fetch(API, {
@@ -163,7 +173,7 @@ document.getElementById("wordForm").onsubmit = async e => {
         english: document.getElementById("engIn").value.trim(),
         pos: document.getElementById("posIn").value,
         example: document.getElementById("exIn").value.trim(),
-        addedBy: document.getElementById("byIn").value.trim()
+        addedBy: byVal
       })
     });
     const res = await r.json();
@@ -180,7 +190,7 @@ function editWord(id) {
   document.getElementById("engIn").value = w.english;
   document.getElementById("posIn").value = w.pos || "noun";
   document.getElementById("exIn").value = w.example || "";
-  document.getElementById("byIn").value = w.addedBy || "";
+  document.getElementById("byIn").value = localStorage.getItem("cname") || w.addedBy || "";
   document.getElementById("formTitle").textContent = "Editing: " + w.carib;
   document.getElementById("saveBtn").textContent = "Update Word";
   document.getElementById("cancelEditBtn").classList.remove("hidden");
@@ -190,6 +200,7 @@ function editWord(id) {
 function resetForm() {
   document.getElementById("wordForm").reset();
   document.getElementById("editId").value = "";
+  document.getElementById("byIn").value = localStorage.getItem("cname") || "";
   document.getElementById("formTitle").textContent = "Add a New Word";
   document.getElementById("saveBtn").textContent = "Save Word";
   document.getElementById("cancelEditBtn").classList.add("hidden");
@@ -214,7 +225,7 @@ function render() {
   document.getElementById("list").innerHTML = f.length ? f.map(w => `
     <div class="item">
       <div>
-        <div><span class="carib">${w.carib}</span> <span class="pos">(${w.pos})</span></div>
+        <div><span class="carib">${w.carib}</span> ${w.pos ? `<span class="pos">(${w.pos})</span>` : ""}</div>
         <div>${w.english}</div>
         ${w.example ? `<div class="ex">${w.example}</div>` : ""}
         ${w.addedBy ? `<div class="meta">Added by ${w.addedBy}</div>` : ""}
