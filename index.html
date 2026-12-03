@@ -1,5 +1,5 @@
+<!-- Carib <-> English Dictionary | Version 1.4 -->
 <!DOCTYPE html>
-<!-- Carib <-> English Dictionary v1.3 -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -10,11 +10,13 @@
   header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
   h1 { color: #1b4332; margin: 0; font-size: 1.5rem; }
   .card { background: #fff; padding: 1.2rem; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); margin-bottom: 1rem; }
+  .pending-card { background: #fffbeb; border: 1.5px solid #f59e0b; }
   input, select, textarea { width: 100%; padding: 0.6rem; margin: 0.3rem 0 0.8rem; border: 1px solid #cbd2d9; border-radius: 5px; box-sizing: border-box; font-size: 1rem; }
   button { background: #2d6a4f; color: #fff; border: none; padding: 0.6rem 1rem; border-radius: 5px; font-weight: bold; cursor: pointer; }
   button:hover { background: #1b4332; }
   .outline { background: transparent; color: #2d6a4f; border: 1.5px solid #2d6a4f; }
   .sm { padding: 0.3rem 0.6rem; font-size: 0.85rem; }
+  .approve { background: #15803d; }
   .edit { background: #3b82f6; }
   .del { background: #dc2626; }
   .chars { display: flex; gap: 0.4rem; margin: 0.3rem 0; }
@@ -24,6 +26,7 @@
   .dup-row { padding: 0.2rem 0; border-top: 1px dashed #fcd34d; }
   .dup-row:first-of-type { border-top: none; }
   .exact-tag { background: #dc2626; color: #fff; font-size: 0.72rem; padding: 0.1rem 0.35rem; border-radius: 3px; margin-left: 0.3rem; }
+  .pend-tag { background: #d97706; color: #fff; font-size: 0.72rem; padding: 0.1rem 0.4rem; border-radius: 3px; margin-left: 0.4rem; }
   .item { border-bottom: 1px solid #e4e7eb; padding: 0.8rem 0; display: flex; justify-content: space-between; gap: 1rem; }
   .item:last-child { border-bottom: none; }
   .carib { font-size: 1.2rem; font-weight: bold; color: #1b4332; }
@@ -35,25 +38,30 @@
   .loading { background: #e0f2fe; color: #0369a1; }
   .success { background: #dcfce7; color: #15803d; }
   .error { background: #fee2e2; color: #b91c1c; }
-  footer { text-align: center; font-size: 0.8rem; color: #829ab1; margin: 1.5rem 0; }
 </style>
 </head>
 <body>
 
 <header>
   <h1>Carib ↔ English Dictionary</h1>
-  <button type="button" id="loginBtn" class="outline">Contributor Login</button>
+  <button type="button" id="loginBtn" class="outline">Login</button>
 </header>
 
 <div id="banner" class="hidden"></div>
 
 <div id="pinBox" class="card hidden">
-  <label><strong>Enter Contributor PIN:</strong></label>
+  <label><strong>Enter Contributor or Admin PIN:</strong></label>
   <div style="display:flex; gap:0.5rem; margin-top:0.4rem;">
     <input type="password" id="pinField" placeholder="PIN" style="margin:0;">
     <button type="button" id="unlockBtn">Unlock</button>
     <button type="button" id="cancelPinBtn" class="outline">Cancel</button>
   </div>
+</div>
+
+<!-- Admin Pending Words Review Queue -->
+<div id="pendingPanel" class="card pending-card hidden">
+  <h3 style="margin-top:0; color:#92400e;">Pending Words Awaiting Your Approval (<span id="pendCount">0</span>)</h3>
+  <div id="pendingList"></div>
 </div>
 
 <div id="panel" class="card hidden">
@@ -99,8 +107,8 @@
   <div id="list"></div>
 </div>
 
-<footer>
-  Carib ↔ English Dictionary • Version 1.3
+<footer style="text-align:center; font-size:0.8rem; color:#829ab1; margin:1.5rem 0;">
+  Carib ↔ English Dictionary • Version 1.4
 </footer>
 
 <script>
@@ -128,10 +136,11 @@ function checkDup() {
   const matches = words.filter(w => w.id !== editId && w.carib.toLowerCase().includes(val));
   if (!matches.length) { box.classList.add("hidden"); return; }
 
-  box.innerHTML = `<div class="dup-title">Already in dictionary (do not add if duplicate):</div>` +
+  box.innerHTML = `<div class="dup-title">Already in dictionary or pending review:</div>` +
     matches.slice(0, 5).map(w => {
       const exact = w.carib.toLowerCase() === val ? `<span class="exact-tag">Exact match</span>` : "";
-      return `<div class="dup-row"><strong>${w.carib}</strong> — ${w.english}${exact}</div>`;
+      const pend = w.status === "Pending" ? `<span class="pend-tag">Pending</span>` : "";
+      return `<div class="dup-row"><strong>${w.carib}</strong> — ${w.english}${exact}${pend}</div>`;
     }).join("");
   box.classList.remove("hidden");
 }
@@ -147,8 +156,9 @@ function toggleLogin() {
   if (pin) {
     pin = ""; sessionStorage.removeItem("cpin");
     document.getElementById("panel").classList.add("hidden");
+    document.getElementById("pendingPanel").classList.add("hidden");
     document.getElementById("pinBox").classList.add("hidden");
-    document.getElementById("loginBtn").textContent = "Contributor Login";
+    document.getElementById("loginBtn").textContent = "Login";
     render();
   } else {
     document.getElementById("pinBox").classList.toggle("hidden");
@@ -214,6 +224,16 @@ document.getElementById("wordForm").onsubmit = async e => {
   } catch { msg("Error saving word.", "error"); }
 };
 
+async function approveWord(id) {
+  msg("Approving...", "loading");
+  try {
+    const r = await fetch(API, { method: "POST", body: JSON.stringify({ pin, action: "approve", id }) });
+    const res = await r.json();
+    if (res.status === "success") { msg(res.message, "success"); load(); }
+    else msg(res.message, "error");
+  } catch { msg("Error approving word.", "error"); }
+}
+
 function editWord(id) {
   const w = words.find(x => x.id === id);
   if (!w) return;
@@ -222,7 +242,7 @@ function editWord(id) {
   document.getElementById("engIn").value = w.english;
   document.getElementById("posIn").value = w.pos || "noun";
   document.getElementById("exIn").value = w.example || "";
-  document.getElementById("byIn").value = localStorage.getItem("cname") || w.addedBy || "";
+  document.getElementById("byIn").value = w.addedBy || localStorage.getItem("cname") || "";
   document.getElementById("formTitle").textContent = "Editing: " + w.carib;
   document.getElementById("saveBtn").textContent = "Update Word";
   document.getElementById("cancelEditBtn").classList.remove("hidden");
@@ -253,9 +273,35 @@ async function delWord(id, term) {
 }
 
 function render() {
+  // 1. Render Pending Queue if logged in and pending words exist
+  const pending = words.filter(w => w.status === "Pending");
+  const pendPanel = document.getElementById("pendingPanel");
+  if (pin && pending.length) {
+    pendPanel.classList.remove("hidden");
+    document.getElementById("pendCount").textContent = pending.length;
+    document.getElementById("pendingList").innerHTML = pending.map(w => `
+      <div class="item">
+        <div>
+          <div><span class="carib">${w.carib}</span> ${w.pos ? `<span class="pos">(${w.pos})</span>` : ""} <span class="pend-tag">Pending</span></div>
+          <div>${w.english}</div>
+          ${w.example ? `<div class="ex">${w.example}</div>` : ""}
+          ${w.addedBy ? `<div class="meta">Submitted by ${w.addedBy}</div>` : ""}
+        </div>
+        <div style="display:flex;gap:0.3rem;flex-wrap:wrap;justify-content:flex-end;">
+          <button type="button" class="sm approve" onclick="approveWord('${w.id}')">Approve</button>
+          <button type="button" class="sm edit" onclick="editWord('${w.id}')">Edit</button>
+          <button type="button" class="sm del" onclick="delWord('${w.id}','${w.carib.replace(/'/g,"\'")}')">Delete</button>
+        </div>
+      </div>`).join("");
+  } else {
+    pendPanel.classList.add("hidden");
+  }
+
+  // 2. Render Public Approved Words Only
+  const approved = words.filter(w => w.status !== "Pending");
   const q = document.getElementById("search").value.toLowerCase().trim();
-  const f = words.filter(w => w.carib.toLowerCase().includes(q) || w.english.toLowerCase().includes(q));
-  document.getElementById("count").textContent = `Showing ${f.length} of ${words.length} entries`;
+  const f = approved.filter(w => w.carib.toLowerCase().includes(q) || w.english.toLowerCase().includes(q));
+  document.getElementById("count").textContent = `Showing ${f.length} of ${approved.length} approved entries`;
   document.getElementById("list").innerHTML = f.length ? f.map(w => `
     <div class="item">
       <div>
