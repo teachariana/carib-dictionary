@@ -1,73 +1,63 @@
-<!-- Carib <-> English Dictionary | Version 1.5 -->
+<!-- Carib <-> English Dictionary | Version 1.6 (Android PWA Ready) -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1b4332">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" href="./icon-512.png">
+<link rel="apple-touch-icon" href="./icon-512.png">
 <title>Carib ↔ English Dictionary</title>
 <style>
   :root {
-    --bg: #f4f6f5;
-    --card: #ffffff;
-    --text: #1f2933;
-    --title: #1b4332;
-    --border: #cbd2d9;
-    --divider: #e4e7eb;
-    --muted: #616e7c;
-    --meta: #829ab1;
-    --ex-bg: #f8f9fa;
-    --cbtn-bg: #e9ecef;
-    --cbtn-text: #111111;
-    --cbtn-border: #ced4da;
-    --pend-bg: #fffbeb;
-    --pend-text: #92400e;
+    --bg: #f4f6f5; --card: #ffffff; --text: #1f2933; --muted: #616e7c;
+    --meta: #829ab1; --border: #cbd2d9; --divider: #e4e7eb;
+    --primary: #2d6a4f; --primary-dark: #1b4332; --ex-bg: #f8f9fa;
+    --cbtn-bg: #e9ecef; --cbtn-text: #111111;
+    --pend-bg: #fffbeb; --pend-border: #f59e0b; --pend-text: #92400e;
   }
   body.dark {
-    --bg: #121614;
-    --card: #1c221f;
-    --text: #e6ece9;
-    --title: #74c69d;
-    --border: #36413b;
-    --divider: #2c3530;
-    --muted: #9fb3a8;
-    --meta: #7f9489;
-    --ex-bg: #242c28;
-    --cbtn-bg: #2a332e;
-    --cbtn-text: #e6ece9;
-    --cbtn-border: #3f4d45;
-    --pend-bg: #2b2416;
-    --pend-text: #fcd34d;
+    --bg: #121715; --card: #1c2421; --text: #e6ece9; --muted: #9fb3a9;
+    --meta: #7b9187; --border: #33423c; --divider: #293630;
+    --primary: #40916c; --primary-dark: #74c69d; --ex-bg: #151c19;
+    --cbtn-bg: #27332e; --cbtn-text: #e6ece9;
+    --pend-bg: #2b2211; --pend-border: #d97706; --pend-text: #fcd34d;
   }
-  body { font-family: sans-serif; max-width: 720px; margin: 1.5rem auto; padding: 0 1rem; background: var(--bg); color: var(--text); transition: background 0.2s, color 0.2s; }
-  header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem; }
-  h1 { color: var(--title); margin: 0; font-size: 1.5rem; }
-  .header-btns { display: flex; gap: 0.4rem; }
-  .card { background: var(--card); padding: 1.2rem; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); margin-bottom: 1rem; }
-  .pending-card { background: var(--pend-bg); border: 1.5px solid #f59e0b; }
-  input, select, textarea { width: 100%; padding: 0.6rem; margin: 0.3rem 0 0.8rem; border: 1px solid var(--border); border-radius: 5px; box-sizing: border-box; font-size: 1rem; background: var(--card); color: var(--text); }
-  button { background: #2d6a4f; color: #fff; border: none; padding: 0.6rem 1rem; border-radius: 5px; font-weight: bold; cursor: pointer; }
-  button:hover { background: #1b4332; }
-  .outline { background: transparent; color: var(--title); border: 1.5px solid var(--title); }
-  .sm { padding: 0.3rem 0.6rem; font-size: 0.85rem; }
+  * { -webkit-tap-highlight-color: transparent; }
+  body { font-family: system-ui, -apple-system, sans-serif; max-width: 720px; margin: 1.2rem auto; padding: 0 1rem; background: var(--bg); color: var(--text); transition: background 0.2s, color 0.2s; }
+  header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; gap: 0.5rem; flex-wrap: wrap; }
+  h1 { color: var(--primary-dark); margin: 0; font-size: 1.4rem; }
+  .header-btns { display: flex; gap: 0.4rem; align-items: center; }
+  .card { background: var(--card); padding: 1.15rem; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); margin-bottom: 1rem; }
+  .pending-card { background: var(--pend-bg); border: 1.5px solid var(--pend-border); }
+  input, select, textarea { width: 100%; padding: 0.65rem; margin: 0.3rem 0 0.8rem; border: 1px solid var(--border); border-radius: 6px; box-sizing: border-box; font-size: 1rem; background: var(--bg); color: var(--text); }
+  button { background: var(--primary); color: #fff; border: none; padding: 0.6rem 0.95rem; border-radius: 6px; font-weight: bold; cursor: pointer; user-select: none; -webkit-user-select: none; }
+  button:hover { opacity: 0.92; }
+  .outline { background: transparent; color: var(--primary-dark); border: 1.5px solid var(--primary); }
+  .sm { padding: 0.35rem 0.65rem; font-size: 0.85rem; }
   .approve { background: #15803d; }
   .edit { background: #3b82f6; }
   .del { background: #dc2626; }
   .chars { display: flex; gap: 0.4rem; margin: 0.3rem 0; }
-  .cbtn { background: var(--cbtn-bg); color: var(--cbtn-text); border: 1px solid var(--cbtn-border); padding: 0.35rem 0.8rem; font-size: 1.1rem; }
-  .dup-box { background: var(--pend-bg); border: 1px solid #f59e0b; border-radius: 5px; padding: 0.6rem 0.75rem; margin: -0.4rem 0 0.85rem; font-size: 0.9rem; color: var(--pend-text); }
+  .cbtn { background: var(--cbtn-bg); color: var(--cbtn-text); border: 1px solid var(--border); padding: 0.4rem 0.85rem; font-size: 1.15rem; }
+  .dup-box { background: var(--pend-bg); border: 1px solid var(--pend-border); border-radius: 6px; padding: 0.6rem 0.75rem; margin: -0.4rem 0 0.85rem; font-size: 0.9rem; color: var(--pend-text); }
   .dup-title { font-weight: bold; margin-bottom: 0.3rem; font-size: 0.85rem; }
-  .dup-row { padding: 0.2rem 0; border-top: 1px dashed #f59e0b; }
+  .dup-row { padding: 0.2rem 0; border-top: 1px dashed var(--pend-border); }
   .dup-row:first-of-type { border-top: none; }
   .exact-tag { background: #dc2626; color: #fff; font-size: 0.72rem; padding: 0.1rem 0.35rem; border-radius: 3px; margin-left: 0.3rem; }
   .pend-tag { background: #d97706; color: #fff; font-size: 0.72rem; padding: 0.1rem 0.4rem; border-radius: 3px; margin-left: 0.4rem; }
   .item { border-bottom: 1px solid var(--divider); padding: 0.8rem 0; display: flex; justify-content: space-between; gap: 1rem; }
   .item:last-child { border-bottom: none; }
-  .carib { font-size: 1.2rem; font-weight: bold; color: var(--title); }
+  .carib { font-size: 1.2rem; font-weight: bold; color: var(--primary-dark); }
   .pos { font-size: 0.85rem; color: var(--muted); font-style: italic; }
-  .ex { font-size: 0.9rem; background: var(--ex-bg); padding: 0.4rem; border-left: 3px solid #52b788; margin-top: 0.3rem; }
+  .ex { font-size: 0.9rem; background: var(--ex-bg); padding: 0.45rem; border-left: 3px solid var(--primary); margin-top: 0.3rem; border-radius: 4px; }
   .meta { font-size: 0.75rem; color: var(--meta); margin-top: 0.3rem; }
   .hidden { display: none; }
-  #banner { padding: 0.7rem; border-radius: 5px; margin-bottom: 1rem; text-align: center; font-weight: bold; }
+  #banner { padding: 0.7rem; border-radius: 6px; margin-bottom: 1rem; text-align: center; font-weight: bold; }
   .loading { background: #e0f2fe; color: #0369a1; }
   .success { background: #dcfce7; color: #15803d; }
   .error { background: #fee2e2; color: #b91c1c; }
@@ -78,8 +68,9 @@
 <header>
   <h1>Carib ↔ English Dictionary</h1>
   <div class="header-btns">
-    <button type="button" id="themeBtn" class="outline">Dark Mode</button>
-    <button type="button" id="loginBtn" class="outline">Login</button>
+    <button type="button" id="installBtn" class="sm hidden">Install App</button>
+    <button type="button" id="themeBtn" class="outline sm">Dark Mode</button>
+    <button type="button" id="loginBtn" class="outline sm">Login</button>
   </div>
 </header>
 
@@ -94,14 +85,13 @@
   </div>
 </div>
 
-<!-- Admin Pending Words Review Queue -->
 <div id="pendingPanel" class="card pending-card hidden">
   <h3 style="margin-top:0; color:var(--pend-text);">Pending Words Awaiting Your Approval (<span id="pendCount">0</span>)</h3>
   <div id="pendingList"></div>
 </div>
 
 <div id="panel" class="card hidden">
-  <h3 id="formTitle" style="margin-top:0; color:var(--title);">Add a New Word</h3>
+  <h3 id="formTitle" style="margin-top:0; color:var(--primary-dark);">Add a New Word</h3>
   <form id="wordForm">
     <input type="hidden" id="editId">
     <label><strong>Carib Word *</strong></label>
@@ -144,24 +134,42 @@
 </div>
 
 <footer style="text-align:center; font-size:0.8rem; color:var(--meta); margin:1.5rem 0;">
-  Carib ↔ English Dictionary • Version 1.5
+  Carib ↔ English Dictionary • Version 1.6
 </footer>
 
 <script>
 const API = "https://script.google.com/macros/s/AKfycbySs8GuOM1C8GcC1xmZ6T9AR4Ao9-CWBcTCjBVjODP0EQB0bJfQhbjh8XcAwOZs3HUs/exec";
 let words = [], pin = sessionStorage.getItem("cpin") || "", activeIn = document.getElementById("caribIn");
 
-// Dark Mode Toggle & Memory
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("./sw.js").catch(() => {});
+}
+
+let deferredPrompt;
+const installBtn = document.getElementById("installBtn");
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  installBtn.classList.remove("hidden");
+});
+installBtn.onclick = async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  installBtn.classList.add("hidden");
+};
+
 const themeBtn = document.getElementById("themeBtn");
 function applyTheme(dark) {
   document.body.classList.toggle("dark", dark);
   themeBtn.textContent = dark ? "Light Mode" : "Dark Mode";
 }
-applyTheme(localStorage.getItem("ctheme") === "dark");
+applyTheme(localStorage.getItem("cdark") === "1");
 themeBtn.onclick = () => {
-  const isDark = !document.body.classList.contains("dark");
-  localStorage.setItem("ctheme", isDark ? "dark" : "light");
-  applyTheme(isDark);
+  const next = !document.body.classList.contains("dark");
+  localStorage.setItem("cdark", next ? "1" : "0");
+  applyTheme(next);
 };
 
 document.getElementById("byIn").value = localStorage.getItem("cname") || "";
@@ -243,10 +251,21 @@ async function load() {
     const r = await fetch(API), d = await r.json();
     if (d.status === "success") {
       words = d.words.sort((a, b) => a.carib.localeCompare(b.carib));
+      localStorage.setItem("cachedWords", JSON.stringify(words));
       updateNameList();
       render();
     }
-  } catch { msg("Failed to load dictionary.", "error"); }
+  } catch {
+    const cached = localStorage.getItem("cachedWords");
+    if (cached) {
+      words = JSON.parse(cached);
+      updateNameList();
+      render();
+      msg("Offline mode: showing saved words.", "loading");
+    } else {
+      msg("Failed to load dictionary.", "error");
+    }
+  }
 }
 
 document.getElementById("wordForm").onsubmit = async e => {
