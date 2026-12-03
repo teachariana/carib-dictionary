@@ -1,4 +1,4 @@
-<!-- Carib <-> English Dictionary | Version 1.4 -->
+<!-- Carib <-> English Dictionary | Version 1.5 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,33 +6,66 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Carib ↔ English Dictionary</title>
 <style>
-  body { font-family: sans-serif; max-width: 720px; margin: 1.5rem auto; padding: 0 1rem; background: #f4f6f5; color: #1f2933; }
-  header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
-  h1 { color: #1b4332; margin: 0; font-size: 1.5rem; }
-  .card { background: #fff; padding: 1.2rem; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); margin-bottom: 1rem; }
-  .pending-card { background: #fffbeb; border: 1.5px solid #f59e0b; }
-  input, select, textarea { width: 100%; padding: 0.6rem; margin: 0.3rem 0 0.8rem; border: 1px solid #cbd2d9; border-radius: 5px; box-sizing: border-box; font-size: 1rem; }
+  :root {
+    --bg: #f4f6f5;
+    --card: #ffffff;
+    --text: #1f2933;
+    --title: #1b4332;
+    --border: #cbd2d9;
+    --divider: #e4e7eb;
+    --muted: #616e7c;
+    --meta: #829ab1;
+    --ex-bg: #f8f9fa;
+    --cbtn-bg: #e9ecef;
+    --cbtn-text: #111111;
+    --cbtn-border: #ced4da;
+    --pend-bg: #fffbeb;
+    --pend-text: #92400e;
+  }
+  body.dark {
+    --bg: #121614;
+    --card: #1c221f;
+    --text: #e6ece9;
+    --title: #74c69d;
+    --border: #36413b;
+    --divider: #2c3530;
+    --muted: #9fb3a8;
+    --meta: #7f9489;
+    --ex-bg: #242c28;
+    --cbtn-bg: #2a332e;
+    --cbtn-text: #e6ece9;
+    --cbtn-border: #3f4d45;
+    --pend-bg: #2b2416;
+    --pend-text: #fcd34d;
+  }
+  body { font-family: sans-serif; max-width: 720px; margin: 1.5rem auto; padding: 0 1rem; background: var(--bg); color: var(--text); transition: background 0.2s, color 0.2s; }
+  header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem; }
+  h1 { color: var(--title); margin: 0; font-size: 1.5rem; }
+  .header-btns { display: flex; gap: 0.4rem; }
+  .card { background: var(--card); padding: 1.2rem; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); margin-bottom: 1rem; }
+  .pending-card { background: var(--pend-bg); border: 1.5px solid #f59e0b; }
+  input, select, textarea { width: 100%; padding: 0.6rem; margin: 0.3rem 0 0.8rem; border: 1px solid var(--border); border-radius: 5px; box-sizing: border-box; font-size: 1rem; background: var(--card); color: var(--text); }
   button { background: #2d6a4f; color: #fff; border: none; padding: 0.6rem 1rem; border-radius: 5px; font-weight: bold; cursor: pointer; }
   button:hover { background: #1b4332; }
-  .outline { background: transparent; color: #2d6a4f; border: 1.5px solid #2d6a4f; }
+  .outline { background: transparent; color: var(--title); border: 1.5px solid var(--title); }
   .sm { padding: 0.3rem 0.6rem; font-size: 0.85rem; }
   .approve { background: #15803d; }
   .edit { background: #3b82f6; }
   .del { background: #dc2626; }
   .chars { display: flex; gap: 0.4rem; margin: 0.3rem 0; }
-  .cbtn { background: #e9ecef; color: #111; border: 1px solid #ced4da; padding: 0.35rem 0.8rem; font-size: 1.1rem; }
-  .dup-box { background: #fffbeb; border: 1px solid #f59e0b; border-radius: 5px; padding: 0.6rem 0.75rem; margin: -0.4rem 0 0.85rem; font-size: 0.9rem; color: #92400e; }
+  .cbtn { background: var(--cbtn-bg); color: var(--cbtn-text); border: 1px solid var(--cbtn-border); padding: 0.35rem 0.8rem; font-size: 1.1rem; }
+  .dup-box { background: var(--pend-bg); border: 1px solid #f59e0b; border-radius: 5px; padding: 0.6rem 0.75rem; margin: -0.4rem 0 0.85rem; font-size: 0.9rem; color: var(--pend-text); }
   .dup-title { font-weight: bold; margin-bottom: 0.3rem; font-size: 0.85rem; }
-  .dup-row { padding: 0.2rem 0; border-top: 1px dashed #fcd34d; }
+  .dup-row { padding: 0.2rem 0; border-top: 1px dashed #f59e0b; }
   .dup-row:first-of-type { border-top: none; }
   .exact-tag { background: #dc2626; color: #fff; font-size: 0.72rem; padding: 0.1rem 0.35rem; border-radius: 3px; margin-left: 0.3rem; }
   .pend-tag { background: #d97706; color: #fff; font-size: 0.72rem; padding: 0.1rem 0.4rem; border-radius: 3px; margin-left: 0.4rem; }
-  .item { border-bottom: 1px solid #e4e7eb; padding: 0.8rem 0; display: flex; justify-content: space-between; gap: 1rem; }
+  .item { border-bottom: 1px solid var(--divider); padding: 0.8rem 0; display: flex; justify-content: space-between; gap: 1rem; }
   .item:last-child { border-bottom: none; }
-  .carib { font-size: 1.2rem; font-weight: bold; color: #1b4332; }
-  .pos { font-size: 0.85rem; color: #616e7c; font-style: italic; }
-  .ex { font-size: 0.9rem; background: #f8f9fa; padding: 0.4rem; border-left: 3px solid #52b788; margin-top: 0.3rem; }
-  .meta { font-size: 0.75rem; color: #829ab1; margin-top: 0.3rem; }
+  .carib { font-size: 1.2rem; font-weight: bold; color: var(--title); }
+  .pos { font-size: 0.85rem; color: var(--muted); font-style: italic; }
+  .ex { font-size: 0.9rem; background: var(--ex-bg); padding: 0.4rem; border-left: 3px solid #52b788; margin-top: 0.3rem; }
+  .meta { font-size: 0.75rem; color: var(--meta); margin-top: 0.3rem; }
   .hidden { display: none; }
   #banner { padding: 0.7rem; border-radius: 5px; margin-bottom: 1rem; text-align: center; font-weight: bold; }
   .loading { background: #e0f2fe; color: #0369a1; }
@@ -44,7 +77,10 @@
 
 <header>
   <h1>Carib ↔ English Dictionary</h1>
-  <button type="button" id="loginBtn" class="outline">Login</button>
+  <div class="header-btns">
+    <button type="button" id="themeBtn" class="outline">Dark Mode</button>
+    <button type="button" id="loginBtn" class="outline">Login</button>
+  </div>
 </header>
 
 <div id="banner" class="hidden"></div>
@@ -60,12 +96,12 @@
 
 <!-- Admin Pending Words Review Queue -->
 <div id="pendingPanel" class="card pending-card hidden">
-  <h3 style="margin-top:0; color:#92400e;">Pending Words Awaiting Your Approval (<span id="pendCount">0</span>)</h3>
+  <h3 style="margin-top:0; color:var(--pend-text);">Pending Words Awaiting Your Approval (<span id="pendCount">0</span>)</h3>
   <div id="pendingList"></div>
 </div>
 
 <div id="panel" class="card hidden">
-  <h3 id="formTitle" style="margin-top:0; color:#1b4332;">Add a New Word</h3>
+  <h3 id="formTitle" style="margin-top:0; color:var(--title);">Add a New Word</h3>
   <form id="wordForm">
     <input type="hidden" id="editId">
     <label><strong>Carib Word *</strong></label>
@@ -75,11 +111,11 @@
       <button type="button" class="cbtn" data-c="ï">ï</button>
       <button type="button" class="cbtn" data-c="’">’</button>
     </div>
-    <input type="text" id="caribIn" required autocomplete="off" placeholder="Carib word...">
+    <input type="text" id="caribIn" required autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Carib word...">
     <div id="dupBox" class="dup-box hidden"></div>
 
     <label><strong>English Translation *</strong></label>
-    <input type="text" id="engIn" required placeholder="English meaning...">
+    <input type="text" id="engIn" required autocapitalize="none" placeholder="English meaning...">
     <label><strong>Part of Speech</strong></label>
     <select id="posIn">
       <option value="noun">Noun</option>
@@ -102,18 +138,31 @@
 </div>
 
 <div class="card">
-  <input type="text" id="search" placeholder="Search Carib or English...">
-  <div id="count" style="font-size:0.85rem; color:#616e7c; margin-bottom:0.5rem;">Loading...</div>
+  <input type="text" id="search" autocapitalize="none" placeholder="Search Carib or English...">
+  <div id="count" style="font-size:0.85rem; color:var(--muted); margin-bottom:0.5rem;">Loading...</div>
   <div id="list"></div>
 </div>
 
-<footer style="text-align:center; font-size:0.8rem; color:#829ab1; margin:1.5rem 0;">
-  Carib ↔ English Dictionary • Version 1.4
+<footer style="text-align:center; font-size:0.8rem; color:var(--meta); margin:1.5rem 0;">
+  Carib ↔ English Dictionary • Version 1.5
 </footer>
 
 <script>
 const API = "https://script.google.com/macros/s/AKfycbySs8GuOM1C8GcC1xmZ6T9AR4Ao9-CWBcTCjBVjODP0EQB0bJfQhbjh8XcAwOZs3HUs/exec";
 let words = [], pin = sessionStorage.getItem("cpin") || "", activeIn = document.getElementById("caribIn");
+
+// Dark Mode Toggle & Memory
+const themeBtn = document.getElementById("themeBtn");
+function applyTheme(dark) {
+  document.body.classList.toggle("dark", dark);
+  themeBtn.textContent = dark ? "Light Mode" : "Dark Mode";
+}
+applyTheme(localStorage.getItem("ctheme") === "dark");
+themeBtn.onclick = () => {
+  const isDark = !document.body.classList.contains("dark");
+  localStorage.setItem("ctheme", isDark ? "dark" : "light");
+  applyTheme(isDark);
+};
 
 document.getElementById("byIn").value = localStorage.getItem("cname") || "";
 document.getElementById("caribIn").onfocus = e => activeIn = e.target;
@@ -273,7 +322,6 @@ async function delWord(id, term) {
 }
 
 function render() {
-  // 1. Render Pending Queue if logged in and pending words exist
   const pending = words.filter(w => w.status === "Pending");
   const pendPanel = document.getElementById("pendingPanel");
   if (pin && pending.length) {
@@ -297,7 +345,6 @@ function render() {
     pendPanel.classList.add("hidden");
   }
 
-  // 2. Render Public Approved Words Only
   const approved = words.filter(w => w.status !== "Pending");
   const q = document.getElementById("search").value.toLowerCase().trim();
   const f = approved.filter(w => w.carib.toLowerCase().includes(q) || w.english.toLowerCase().includes(q));
@@ -314,7 +361,7 @@ function render() {
         <button type="button" class="sm edit" onclick="editWord('${w.id}')">Edit</button>
         <button type="button" class="sm del" onclick="delWord('${w.id}','${w.carib.replace(/'/g,"\'")}')">Delete</button>
       </div>` : ""}
-    </div>`).join("") : "<p style='color:#616e7c;'>No matching words found.</p>";
+    </div>`).join("") : "<p style='color:var(--muted);'>No matching words found.</p>";
 }
 
 document.getElementById("search").oninput = render;
