@@ -1,19 +1,20 @@
 {
-  "name": "Carib ↔ English Dictionary",
+  "name": "Carib Phrasebook & Dictionary",
   "short_name": "Carib Dict",
-  "description": "Two-way Carib and English dictionary with community contributions.",
   "start_url": "./index.html",
-  "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#1b4332",
-  "theme_color": "#1b4332",
+  "background_color": "#f8fafc",
+  "theme_color": "#0f766e",
   "icons": [
     {
-      "src": "./icon-512.png",
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
       "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "type": "image/png"
     }
   ]
 }
