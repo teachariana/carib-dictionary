@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Carib Phrasebook &amp; Dictionary</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#346b5c" />
+
+  <!-- Google Analytics 4 -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-7KB70L1BN6"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-7KB70L1BN6');
+  </script>
+
+  <style>
+    :root {
+      --bg: #f4f7f6;
+      --card-bg: #ffffff;
+      --text: #1f2933;
+      --muted: #616e7c;
+      --border: #dce3e6;
+      --primary: #346b5c;
+      --primary-hover: #285448;
+      --badge-bg: #e6f2ef;
+      --badge-text: #235347;
+      --pending-bg: #fff8e6;
+      --pending-border: #f0c36d;
+      --danger: #c0392b;
+      --edit-btn: #2563eb;
+      --font-scale: 1;
+    }
+
+    body.dark {
+      --bg: #121817;
+      --card-bg: #1c2523;
+      --text: #e6ecea;
+      --muted: #9fb0ab;
+      --border: #2e3b38;
+      --primary: #3d7d6b;
+      --primary-hover: #4a937f;
+      --badge-bg: #243c36;
+      --badge-text: #9be0ce;
+      --pending-bg: #2d2616;
+      --pending-border: #8a6d2f;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      font-size: calc(16px * var(--font-scale));
+      line-height: 1.5;
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    header {
+      background-color: var(--primary);
+      color: #ffffff;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-header {
+      background: #ffffff;
+      color: #1f2933;
+      border: none;
+      border-radius: 6px;
+      padding: 7px 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+
+    .btn-header:hover {
+      opacity: 0.9;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 22px auto;
+      padding: 0 16px 40px;
+    }
+
+    .panel {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+
+    .panel h2 {
+      margin-top: 0;
+      margin-bottom: 14px;
+      font-size: 1.15rem;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--card-bg);
+      color: var(--text);
+      font-size: 1rem;
+      font-family: inherit;
+      margin-bottom: 12px;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .search-box {
+      background: var(--card-bg);
+      font-size: 1.05rem;
+      padding: 13px 15px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-approve {
+      background: #2e7d32;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-edit {
+      background: var(--edit-btn);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-delete {
+      background: var(--danger);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .accent-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+      align-items: center;
+    }
+
+    .accent-bar span {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+
+    .accent-btn {
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .offline-banner {
+      background: var(--pending-bg);
+      border: 1px solid var(--pending-border);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      font-size: 0.92rem;
+    }
+
+    .entry-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    }
+
+    .entry-card.pending-card {
+      background: var(--pending-bg);
+      border-color: var(--pending-border);
+    }
+
+    .entry-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .carib-word {
+      font-size: 1.25em;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    body.dark .carib-word {
+      color: #7cd4be;
+    }
+
+    .pos-badge {
+      display: inline-block;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.8em;
+      font-weight: 600;
+    }
+
+    .pending-badge {
+      display: inline-block;
+      background: #e67e22;
+      color: #ffffff;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.78em;
+      font-weight: 600;
+      margin-left: 6px;
+    }
+
+    .english-meaning {
+      font-size: 1.05em;
+      font-weight: 500;
+      margin-bottom: 6px;
+    }
+
+    .example-text {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      font-size: 0.94em;
+      color: var(--muted);
+      white-space: pre-line;
+    }
+
+    .admin-meta {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.85em;
+      color: var(--muted);
+    }
+
+    .duplicate-hint {
+      font-size: 0.88rem;
+      color: #b45309;
+      margin-top: -6px;
+      margin-bottom: 10px;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .form-row > * {
+      flex: 1 1 200px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Carib Phrasebook &amp; Dictionary</h1>
+    <div class="header-controls">
+      <button class="btn-header" id="fontDownBtn" title="Decrease text size">A-</button>
+      <button class="btn-header" id="fontUpBtn" title="Increase text size">A+</button>
+      <button class="btn-header" id="darkModeBtn" title="Toggle Dark Mode">🌓</button>
+      <button class="btn-header" id="toggleLoginBtn">+ Contribute / Login</button>
+    </div>
+  </header>
+
+  <div class="container">
+
+    <!-- Login Panel -->
+    <div id="loginPanel" class="panel hidden">
+      <h2>Contributor / Admin Login</h2>
+      <input type="text" id="loginName" placeholder="Your Name" autocomplete="name" />
+      <input type="password" id="loginPass" placeholder="Access Passcode" />
+      <div style="display:flex; gap:10px; align-items:center;">
+        <button class="btn-primary" id="unlockBtn">Unlock</button>
+        <button class="btn-secondary" id="closeLoginBtn">Cancel</button>
+      </div>
+    </div>
+
+    <!-- Workspace Panel (Visible after Login) -->
+    <div id="workspacePanel" class="panel hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+        <h2 style="margin:0;">Logged in as <span id="userDisplay"></span> (<span id="roleDisplay"></span>)</h2>
+        <button class="btn-secondary" id="logoutBtn">Log Out</button>
+      </div>
+
+      <!-- Admin Pending Approvals Dashboard -->
+      <div id="adminPendingSection" class="hidden" style="margin-bottom:20px;">
+        <h3 style="margin:0 0 10px; font-size:1.05rem;">Pending Words Awaiting Approval (<span id="pendingCount">0</span>)</h3>
+        <div id="pendingList"></div>
+      </div>
+
+      <!-- Add / Edit Word Form -->
+      <h3 id="formHeading" style="margin:0 0 10px; font-size:1.05rem;">Add New Carib Word or Phrase</h3>
+
+      <div class="accent-bar">
+        <span>Insert character:</span>
+        <button type="button" class="accent-btn" data-char="ï">ï</button>
+        <button type="button" class="accent-btn" data-char="Ï">Ï</button>
+        <button type="button" class="accent-btn" data-char="á">á</button>
+        <button type="button" class="accent-btn" data-char="é">é</button>
+        <button type="button" class="accent-btn" data-char="í">í</button>
+        <button type="button" class="accent-btn" data-char="ó">ó</button>
+        <button type="button" class="accent-btn" data-char="ú">ú</button>
+        <button type="button" class="accent-btn" data-char="ñ">ñ</button>
+      </div>
+
+      <div class="form-row">
+        <div>
+          <input type="text" id="newCarib" placeholder="Carib word or phrase *" autocapitalize="none" autocomplete="off" spellcheck="false" />
+          <div id="caribDupHint" class="duplicate-hint hidden"></div>
+        </div>
+        <div>
+          <input type="text" id="newEnglish" placeholder="English translation *" autocapitalize="none" autocomplete="off" />
+          <div id="englishDupHint" class="duplicate-hint hidden"></div>
+        </div>
+      </div>
+
+      <select id="newPos">
+        <option value="noun">noun</option>
+        <option value="verb">verb</option>
+        <option value="adjective">adjective</option>
+        <option value="adverb">adverb</option>
+        <option value="pronoun">pronoun</option>
+        <option value="phrase">phrase</option>
+        <option value="greeting">greeting</option>
+        <option value="number">number</option>
+        <option value="other">other</option>
+      </select>
+
+      <textarea id="newExample" rows="2" placeholder="Example sentence or usage notes (optional)"></textarea>
+
+      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+        <button class="btn-primary" id="submitWordBtn">Save Entry</button>
+        <button type="button" class="btn-secondary hidden" id="cancelEditBtn">Cancel Edit</button>
+        <span id="submitStatus" style="font-size:0.92rem; color:var(--muted);"></span>
+      </div>
+    </div>
+
+    <!-- Search Bar -->
+    <input type="text" id="searchInput" class="search-box" placeholder="Search Carib or English words..." />
+
+    <div id="offlineBanner" class="offline-banner hidden">
+      Offline mode: showing cached entries.
+    </div>
+
+    <div class="status-bar">
+      <span id="entryCount">Loading entries...</span>
+      <select id="posFilter" style="width:auto; margin:0; padding:6px 10px; font-size:0.9rem;">
+        <option value="ALL">All Parts of Speech</option>
+      </select>
+    </div>
+
+    <!-- Dictionary Results -->
+    <div id="entriesContainer"></div>
+
+  </div>
+
+  <script>
+    // ==========================================
+    // CONFIGURATION
+    // ==========================================
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbySs8GuOM1C8GcC1xmZ6T9AR4Ao9-CWBcTCjBVjODP0EQB0bJfQhbjh8XcAwOZs3HUs/exec";
+    const ADMIN_PASS = "9999";
+    const CONTRIBUTOR_PASS = "1234";
+    const CACHE_KEY = "carib_dict_cache_v1_9";
+
+    // ==========================================
+    // STATE
+    // ==========================================
+    let allEntries = [];
+    let currentUser = null; // { name: string, role: 'Admin' | 'Contributor' }
+    let editingRow = null;  // _row number when editing an existing entry
+    let fontScale = parseFloat(localStorage.getItem("carib_font_scale")) || 1;
+    let searchLogTimer = null;
+    let lastLoggedTerm = "";
+
+    // ==========================================
+    // INITIALIZATION
+    // ==========================================
+    document.documentElement.style.setProperty("--font-scale", fontScale);
+    if (localStorage.getItem("carib_dark_mode") === "true") {
+      document.body.classList.add("dark");
+    }
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
+
+    // ==========================================
+    // UI CONTROLS (Font Size, Dark Mode, Login)
+    // ==========================================
+    document.getElementById("fontDownBtn").addEventListener("click", () => {
+      fontScale = Math.max(0.8, +(fontScale - 0.1).toFixed(2));
+      document.documentElement.style.setProperty("--font-scale", fontScale);
+      localStorage.setItem("carib_font_scale", fontScale);
+    });
+
+    document.getElementById("fontUpBtn").addEventListener("click", () => {
+      fontScale = Math.min(1.6, +(fontScale + 0.1).toFixed(2));
+      document.documentElement.style.setProperty("--font-scale", fontScale);
+      localStorage.setItem("carib_font_scale", fontScale);
+    });
+
+    document.getElementById("darkModeBtn").addEventListener("click", () => {
+      document.body.classList.toggle("dark");
+      localStorage.setItem("carib_dark_mode", document.body.classList.contains("dark"));
+    });
+
+    document.getElementById("toggleLoginBtn").addEventListener("click", () => {
+      if (currentUser) {
+        document.getElementById("workspacePanel").classList.toggle("hidden");
+      } else {
+        document.getElementById("loginPanel").classList.toggle("hidden");
+      }
+    });
+
+    document.getElementById("closeLoginBtn").addEventListener("click", () => {
+      document.getElementById("loginPanel").classList.add("hidden");
+    });
+
+    document.getElementById("unlockBtn").addEventListener("click", handleLogin);
+    document.getElementById("loginPass").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") handleLogin();
+    });
+
+    function handleLogin() {
+      const name = document.getElementById("loginName").value.trim();
+      const pass = document.getElementById("loginPass").value.trim();
+
+      if (!name) {
+        alert("Please enter your name.");
+        return;
+      }
+
+      if (pass === ADMIN_PASS) {
+        currentUser = { name, role: "Admin" };
+      } else if (pass === CONTRIBUTOR_PASS) {
+        currentUser = { name, role: "Contributor" };
+      } else {
+        alert("Invalid passcode.");
+        return;
+      }
+
+      document.getElementById("loginPass").value = "";
+      document.getElementById("loginPanel").classList.add("hidden");
+      document.getElementById("workspacePanel").classList.remove("hidden");
+      document.getElementById("toggleLoginBtn").textContent = currentUser.role + " Panel";
+      document.getElementById("userDisplay").textContent = currentUser.name;
+      document.getElementById("roleDisplay").textContent = currentUser.role;
+
+      if (currentUser.role === "Admin") {
+        document.getElementById("adminPendingSection").classList.remove("hidden");
+      } else {
+        document.getElementById("adminPendingSection").classList.add("hidden");
+      }
+
+      renderEntries();
+    }
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      cancelEditing();
+      currentUser = null;
+      document.getElementById("workspacePanel").classList.add("hidden");
+      document.getElementById("adminPendingSection").classList.add("hidden");
+      document.getElementById("toggleLoginBtn").textContent = "+ Contribute / Login";
+      renderEntries();
+    });
+
+    // Accent character insertion into focused input
+    let activeInput = document.getElementById("newCarib");
+    ["newCarib", "newEnglish", "newExample", "searchInput"].forEach(id => {
+      document.getElementById(id).addEventListener("focus", (e) => {
+        activeInput = e.target;
+      });
+    });
+
+    document.querySelectorAll(".accent-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const ch = btn.getAttribute("data-char");
+        const start = activeInput.selectionStart || activeInput.value.length;
+        const end = activeInput.selectionEnd || activeInput.value.length;
+        activeInput.value = activeInput.value.slice(0, start) + ch + activeInput.value.slice(end);
+        activeInput.focus();
+        activeInput.setSelectionRange(start + ch.length, start + ch.length);
+        activeInput.dispatchEvent(new Event("input"));
+      });
+    });
+
+    // ==========================================
+    // FETCH DATA FROM GOOGLE SHEETS
+    // ==========================================
+    async function loadDictionary() {
+      try {
+        const res = await fetch(SCRIPT_URL);
+        if (!res.ok) throw new Error("Network response error");
+        const data = await res.json();
+        if (!Array.isArray(data)) throw new Error("Invalid data format");
+
+        allEntries = data;
+        localStorage.setItem(CACHE_KEY, JSON.stringify(allEntries));
+        document.getElementById("offlineBanner").classList.add("hidden");
+      } catch (err) {
+        const cached = localStorage.getItem(CACHE_KEY);
+        if (cached) {
+          allEntries = JSON.parse(cached);
+        }
+        document.getElementById("offlineBanner").classList.remove("hidden");
+      }
+
+      populatePosFilter();
+      renderEntries();
+    }
+
+    function populatePosFilter() {
+      const select = document.getElementById("posFilter");
+      const currentVal = select.value;
+      const posSet = new Set();
+
+      allEntries.forEach(item => {
+        const pos = (item.PartOfSpeech || "").toString().trim();
+        if (pos) posSet.add(pos);
+      });
+
+      select.innerHTML = '<option value="ALL">All Parts of Speech</option>';
+      Array.from(posSet).sort().forEach(pos => {
+        const opt = document.createElement("option");
+        opt.value = pos;
+        opt.textContent = pos;
+        select.appendChild(opt);
+      });
+      if ([...select.options].some(o => o.value === currentVal)) {
+        select.value = currentVal;
+      }
+    }
+
+    // ==========================================
+    // RENDER ENTRIES & ROLE VISIBILITY
+    // ==========================================
+    function renderEntries() {
+      const query = document.getElementById("searchInput").value.trim().toLowerCase();
+      const posFilter = document.getElementById("posFilter").value;
+      const container = document.getElementById("entriesContainer");
+      const pendingList = document.getElementById("pendingList");
+
+      // Admin Pending Queue
+      if (currentUser && currentUser.role === "Admin") {
+        const pendingItems = allEntries.filter(e => (e.Status || "").toLowerCase() === "pending");
+        document.getElementById("pendingCount").textContent = pendingItems.length;
+        pendingList.innerHTML = pendingItems.length === 0
+          ? '<p style="color:var(--muted); font-size:0.92rem;">No pending submissions right now.</p>'
+          : "";
+
+        pendingItems.forEach(item => {
+          const card = buildEntryCard(item);
+          pendingList.appendChild(card);
+        });
+      }
+
+      // Main Dictionary List Filtering
+      const visible = allEntries.filter(item => {
+        const status = (item.Status || "Approved").toString().trim().toLowerCase();
+        const addedBy = (item.AddedBy || "").toString().trim();
+
+        // Visibility rules
+        if (status !== "approved") {
+          if (!currentUser) return false;
+          if (currentUser.role === "Contributor" && addedBy.toLowerCase() !== currentUser.name.toLowerCase()) {
+            return false;
+          }
+        }
+
+        const carib = (item.CARIB || "").toString();
+        const english = (item.ENGLISH || "").toString();
+        const pos = (item.PartOfSpeech || "").toString();
+        const example = (item.EXAMPLE || "").toString();
+
+        if (posFilter !== "ALL" && pos !== posFilter) return false;
+
+        if (!query) return true;
+        return (
+          carib.toLowerCase().includes(query) ||
+          english.toLowerCase().includes(query) ||
+          pos.toLowerCase().includes(query) ||
+          example.toLowerCase().includes(query)
+        );
+      });
+
+      document.getElementById("entryCount").textContent = `${visible.length} ${visible.length === 1 ? "entry" : "entries"} shown`;
+      container.innerHTML = "";
+
+      visible.forEach(item => {
+        container.appendChild(buildEntryCard(item));
+      });
+
+      // Debounced Public Search Logging (2.5 seconds after typing stops)
+      if (!currentUser && query.length >= 2) {
+        clearTimeout(searchLogTimer);
+        searchLogTimer = setTimeout(() => {
+          if (query !== lastLoggedTerm) {
+            lastLoggedTerm = query;
+            logPublicSearch(query, visible.length);
+          }
+        }, 2500);
+      }
+    }
+
+    function buildEntryCard(item) {
+      const card = document.createElement("div");
+      const status = (item.Status || "Approved").toString().trim();
+      const isPending = status.toLowerCase() === "pending";
+      card.className = "entry-card" + (isPending ? " pending-card" : "");
+
+      const carib = escapeHtml((item.CARIB || "").toString());
+      const english = escapeHtml((item.ENGLISH || "").toString());
+      const pos = escapeHtml((item.PartOfSpeech || "").toString());
+      const example = escapeHtml((item.EXAMPLE || "").toString());
+      const addedByRaw = (item.AddedBy || "").toString().trim();
+      const addedBy = escapeHtml(addedByRaw);
+
+      let html = `
+        <div class="entry-header">
+          <div>
+            <span class="carib-word">${carib}</span>
+            ${isPending ? '<span class="pending-badge">Pending</span>' : ''}
+          </div>
+          ${pos ? `<span class="pos-badge">${pos}</span>` : ''}
+        </div>
+        <div class="english-meaning">${english}</div>
+      `;
+
+      if (example) {
+        html += `<div class="example-text">${example}</div>`;
+      }
+
+      // Admin sees contributor names, Approve, Edit, and Delete on all entries
+      if (currentUser && currentUser.role === "Admin") {
+        html += `
+          <div class="admin-meta">
+            <span>Added by: <strong>${addedBy || "Unknown"}</strong></span>
+            <div style="display:flex; gap:8px;">
+              ${isPending ? `<button class="btn-approve" onclick="moderateEntry(${item._row}, 'approve')">Approve</button>` : ''}
+              <button class="btn-edit" onclick="startEdit(${item._row})">Edit</button>
+              <button class="btn-delete" onclick="moderateEntry(${item._row}, 'delete')">Delete</button>
+            </div>
+          </div>
+        `;
+      } else if (
+        currentUser &&
+        currentUser.role === "Contributor" &&
+        addedByRaw.toLowerCase() === currentUser.name.toLowerCase()
+      ) {
+        // Contributors can edit their own entries
+        html += `
+          <div class="admin-meta">
+            <span>Your submission</span>
+            <div style="display:flex; gap:8px;">
+              <button class="btn-edit" onclick="startEdit(${item._row})">Edit</button>
+            </div>
+          </div>
+        `;
+      }
+
+      card.innerHTML = html;
+      return card;
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // ==========================================
+    // EDIT ENTRY WORKFLOW
+    // ==========================================
+    function startEdit(row) {
+      if (!currentUser) return;
+      const item = allEntries.find(e => e._row === row);
+      if (!item) return;
+
+      editingRow = row;
+      document.getElementById("workspacePanel").classList.remove("hidden");
+      document.getElementById("formHeading").textContent = "Editing Entry: " + (item.CARIB || "");
+      document.getElementById("newCarib").value = (item.CARIB || "").toString();
+      document.getElementById("newEnglish").value = (item.ENGLISH || "").toString();
+
+      const posSelect = document.getElementById("newPos");
+      const itemPos = (item.PartOfSpeech || "noun").toString().trim();
+      if (![...posSelect.options].some(o => o.value === itemPos) && itemPos) {
+        const opt = document.createElement("option");
+        opt.value = itemPos;
+        opt.textContent = itemPos;
+        posSelect.appendChild(opt);
+      }
+      posSelect.value = itemPos || "noun";
+
+      document.getElementById("newExample").value = (item.EXAMPLE || "").toString();
+      document.getElementById("submitWordBtn").textContent = "Update Entry";
+      document.getElementById("cancelEditBtn").classList.remove("hidden");
+      document.getElementById("submitStatus").textContent = "";
+
+      checkDuplicateHints();
+      document.getElementById("workspacePanel").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function cancelEditing() {
+      editingRow = null;
+      document.getElementById("formHeading").textContent = "Add New Carib Word or Phrase";
+      document.getElementById("newCarib").value = "";
+      document.getElementById("newEnglish").value = "";
+      document.getElementById("newPos").value = "noun";
+      document.getElementById("newExample").value = "";
+      document.getElementById("submitWordBtn").textContent = "Save Entry";
+      document.getElementById("cancelEditBtn").classList.add("hidden");
+      document.getElementById("caribDupHint").classList.add("hidden");
+      document.getElementById("englishDupHint").classList.add("hidden");
+      document.getElementById("submitStatus").textContent = "";
+    }
+
+    document.getElementById("cancelEditBtn").addEventListener("click", cancelEditing);
+
+    // ==========================================
+    // DUPLICATE CHECK PREVIEW WHILE TYPING
+    // ==========================================
+    document.getElementById("newCarib").addEventListener("input", checkDuplicateHints);
+    document.getElementById("newEnglish").addEventListener("input", checkDuplicateHints);
+
+    function checkDuplicateHints() {
+      const cVal = document.getElementById("newCarib").value.trim().toLowerCase();
+      const eVal = document.getElementById("newEnglish").value.trim().toLowerCase();
+      const cHint = document.getElementById("caribDupHint");
+      const eHint = document.getElementById("englishDupHint");
+
+      const cMatch = cVal && allEntries.find(x => x._row !== editingRow && (x.CARIB || "").toString().trim().toLowerCase() === cVal);
+      const eMatch = eVal && allEntries.find(x => x._row !== editingRow && (x.ENGLISH || "").toString().trim().toLowerCase() === eVal);
+
+      if (cMatch) {
+        cHint.textContent = `Already exists: "${cMatch.CARIB}" (${cMatch.ENGLISH})`;
+        cHint.classList.remove("hidden");
+      } else {
+        cHint.classList.add("hidden");
+      }
+
+      if (eMatch) {
+        eHint.textContent = `Already exists: "${eMatch.ENGLISH}" (${eMatch.CARIB})`;
+        eHint.classList.remove("hidden");
+      } else {
+        eHint.classList.add("hidden");
+      }
+    }
+
+    // ==========================================
+    // SUBMIT NEW OR EDITED WORD & ADMIN MODERATION
+    // ==========================================
+    document.getElementById("submitWordBtn").addEventListener("click", async () => {
+      if (!currentUser) return;
+
+      const carib = document.getElementById("newCarib").value.trim();
+      const english = document.getElementById("newEnglish").value.trim();
+      const partOfSpeech = document.getElementById("newPos").value;
+      const example = document.getElementById("newExample").value.trim();
+      const statusEl = document.getElementById("submitStatus");
+
+      if (!carib || !english) {
+        alert("Please enter both the Carib word and its English translation.");
+        return;
+      }
+
+      const isEdit = editingRow !== null;
+      statusEl.textContent = isEdit ? "Updating..." : "Saving...";
+      document.getElementById("submitWordBtn").disabled = true;
+
+      try {
+        const payload = isEdit
+          ? {
+              action: "edit",
+              row: editingRow,
+              carib,
+              english,
+              partOfSpeech,
+              example,
+              role: currentUser.role
+            }
+          : {
+              action: "submit",
+              carib,
+              english,
+              partOfSpeech,
+              example,
+              contributor: currentUser.name,
+              role: currentUser.role
+            };
+
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        const result = await res.json();
+
+        if (result.status === "duplicate") {
+          alert(result.message || "This word already exists in the dictionary.");
+          statusEl.textContent = "Duplicate blocked.";
+        } else if (result.status === "approved" || result.status === "pending") {
+          cancelEditing();
+          statusEl.textContent = isEdit
+            ? (result.status === "approved" ? "Entry updated!" : "Updated and sent for Admin approval!")
+            : (result.status === "approved" ? "Added and published!" : "Submitted for Admin approval!");
+          await loadDictionary();
+        } else {
+          statusEl.textContent = "Error: " + (result.message || "Could not save.");
+        }
+      } catch (err) {
+        statusEl.textContent = "Network error while saving.";
+      } finally {
+        document.getElementById("submitWordBtn").disabled = false;
+      }
+    });
+
+    async function moderateEntry(row, action) {
+      if (!currentUser || currentUser.role !== "Admin") return;
+      if (action === "delete" && !confirm("Delete this entry permanently?")) return;
+
+      try {
+        await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action, row })
+        });
+        if (editingRow === row) cancelEditing();
+        await loadDictionary();
+      } catch (err) {
+        alert("Action failed. Please check your connection.");
+      }
+    }
+
+    // ==========================================
+    // PUBLIC SEARCH LOGGING
+    // ==========================================
+    function logPublicSearch(term, matches) {
+      fetch(SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "logSearch",
+          term,
+          matches
+        })
+      }).catch(() => {});
+
+      if (typeof gtag === "function") {
+        gtag("event", "search", { search_term: term });
+      }
+    }
+
+    document.getElementById("searchInput").addEventListener("input", renderEntries);
+    document.getElementById("posFilter").addEventListener("change", renderEntries);
+
+    // Initial load
+    loadDictionary();
+  </script>
+</body>
+</html>
