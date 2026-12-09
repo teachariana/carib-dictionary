@@ -1,20 +1,24 @@
 {
   "name": "Carib Phrasebook & Dictionary",
   "short_name": "Carib Dict",
-  "start_url": "./index.html",
+  "description": "A Carib-English phrasebook and dictionary for learning and preserving the Carib language.",
+  "start_url": "/carib-dictionary/",
+  "scope": "/carib-dictionary/",
   "display": "standalone",
-  "background_color": "#f8fafc",
-  "theme_color": "#0f766e",
+  "background_color": "#f4f7f6",
+  "theme_color": "#346b5c",
   "icons": [
     {
       "src": "icon-512.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     },
     {
       "src": "icon-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
