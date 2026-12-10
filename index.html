@@ -30,6 +30,7 @@
       --pending-bg: #fff8e6;
       --pending-border: #f0c36d;
       --danger: #c0392b;
+      --danger-hover: #a93226;
       --edit-btn: #2563eb;
       --font-scale: 1;
     }
@@ -185,6 +186,22 @@
       cursor: pointer;
     }
 
+    .btn-logout {
+      background: var(--danger);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s;
+    }
+
+    .btn-logout:hover {
+      background: var(--danger-hover);
+    }
+
     .btn-approve {
       background: #2e7d32;
       color: #fff;
@@ -245,7 +262,7 @@
 
     .status-bar {
       display: flex;
-      justify-content: space-between;
+      justify-content: flex-end;
       align-items: center;
       flex-wrap: wrap;
       gap: 8px;
@@ -262,6 +279,75 @@
       border-radius: 8px;
       margin-bottom: 14px;
       font-size: 0.92rem;
+    }
+
+    /* In-app alert banners (replaces browser alert/confirm popups) */
+    .inapp-alert {
+      border-radius: 8px;
+      padding: 11px 14px;
+      margin-bottom: 12px;
+      font-size: 0.92rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .inapp-alert.warning {
+      background: #fffbeb;
+      border: 1px solid #f59e0b;
+      color: #92400e;
+    }
+
+    body.dark .inapp-alert.warning {
+      background: #2e2310;
+      border-color: #d97706;
+      color: #fde68a;
+    }
+
+    .inapp-alert.error {
+      background: #fef2f2;
+      border: 1px solid #ef4444;
+      color: #991b1b;
+    }
+
+    body.dark .inapp-alert.error {
+      background: #2c1515;
+      border-color: #dc2626;
+      color: #fecaca;
+    }
+
+    .inapp-alert button {
+      background: transparent;
+      border: 1px solid currentColor;
+      color: inherit;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .delete-confirm-bar {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      background: #fef2f2;
+      border: 1px solid #fca5a5;
+      color: #991b1b;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.88rem;
+    }
+
+    body.dark .delete-confirm-bar {
+      background: #2c1515;
+      border-color: #991b1b;
+      color: #fecaca;
     }
 
     .entry-card {
@@ -382,85 +468,34 @@
       color: #bfdbfe;
     }
 
-    /* Clean In-App Notification Banners & Confirmations (Replaces browser alert/confirm URL popups) */
-    .in-app-alert {
-      border-radius: 8px;
+    /* About Panel Styling */
+    .about-box-highlight {
+      background: var(--badge-bg);
+      color: var(--badge-text);
       padding: 12px 14px;
-      margin-bottom: 12px;
-      font-size: 0.94rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .in-app-alert.warning {
-      background: #fffbeb;
-      border: 1px solid #f59e0b;
-      color: #92400e;
-    }
-
-    body.dark .in-app-alert.warning {
-      background: #2e2412;
-      border-color: #d97706;
-      color: #fcd34d;
-    }
-
-    .in-app-alert.error {
-      background: #fef2f2;
-      border: 1px solid #ef4444;
-      color: #991b1b;
-    }
-
-    body.dark .in-app-alert.error {
-      background: #2c1616;
-      border-color: #dc2626;
-      color: #fca5a5;
-    }
-
-    .in-app-alert.success {
-      background: #ecfdf5;
-      border: 1px solid #10b981;
-      color: #065f46;
-    }
-
-    body.dark .in-app-alert.success {
-      background: #132a23;
-      border-color: #059669;
-      color: #6ee7b7;
-    }
-
-    .btn-dismiss {
-      background: transparent;
-      border: 1px solid currentColor;
-      color: inherit;
-      border-radius: 6px;
-      padding: 4px 10px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .inline-confirm-bar {
-      margin-top: 10px;
-      padding: 9px 12px;
       border-radius: 8px;
-      background: #fef2f2;
-      border: 1px solid #fca5a5;
-      color: #991b1b;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      font-size: 0.88rem;
+      margin: 12px 0;
+      font-size: 0.95rem;
     }
 
-    body.dark .inline-confirm-bar {
-      background: #2c1616;
-      border-color: #b91c1c;
-      color: #fecaca;
+    .about-list {
+      margin: 8px 0 14px 18px;
+      padding: 0;
+      font-size: 0.94rem;
+    }
+
+    .about-list li {
+      margin-bottom: 6px;
+    }
+
+    .about-contact a {
+      color: var(--primary);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    body.dark .about-contact a {
+      color: #7cd4be;
     }
   </style>
 </head>
@@ -472,19 +507,48 @@
       <button class="btn-header" id="fontDownBtn" title="Decrease text size">A-</button>
       <button class="btn-header" id="fontUpBtn" title="Increase text size">A+</button>
       <button class="btn-header" id="darkModeBtn" title="Toggle Dark Mode">&#127763;</button>
+      <button class="btn-header" id="aboutBtn" title="About this app">About</button>
       <button class="btn-header" id="toggleLoginBtn">+ Contribute / Login</button>
     </div>
   </header>
 
   <div class="container">
 
-    <!-- Global Toast / Notification Area (for network/moderation messages) -->
-    <div id="globalNotice" class="in-app-alert hidden"></div>
+    <!-- About Panel -->
+    <div id="aboutPanel" class="panel hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+        <h2 style="margin:0;">About Carib Phrasebook &amp; Dictionary</h2>
+        <button class="btn-secondary" id="closeAboutBtn" style="padding:5px 12px;">Close</button>
+      </div>
+      <p style="margin-top:0; font-size:0.95rem;">
+        <strong>Version 1.9</strong> &bull; Currently featuring <strong id="aboutWordCount">0</strong> approved Carib &amp; English entries.
+      </p>
+      <p style="font-size:0.95rem;">
+        This digital phrasebook and dictionary is dedicated to preserving, teaching, and sharing the Carib (Kari'nja) language for learners, families, and communities.
+      </p>
+      <div class="about-box-highlight">
+        <strong>Acknowledgments:</strong> Special thanks to all Baramita community who willingly and patiently helped us to learn the language.
+      </div>
+      <h3 style="margin:14px 0 6px; font-size:1rem;">Quick Guide &amp; Features</h3>
+      <ul class="about-list">
+        <li><strong>Bilingual Search:</strong> Type any Carib or English word in the search box, or narrow results using the <em>Part of Speech</em> filter.</li>
+        <li><strong>Special Carib Characters:</strong> Use the quick-insert accent buttons (such as <strong>ï</strong>, <strong>Ï</strong>, <strong>è</strong>, <strong>ò</strong>) when typing Carib words.</li>
+        <li><strong>Reading &amp; Offline Support:</strong> Adjust text size anytime with <strong>A- / A+</strong>, switch themes with <strong>&#127763;</strong>, and browse previously loaded entries even without internet access.</li>
+      </ul>
+      <div class="about-contact" style="border-top:1px solid var(--border); padding-top:12px; font-size:0.93rem;">
+        <strong>Contact &amp; Feedback:</strong><br />
+        Email: <a href="mailto:teachariana@gmail.com">teachariana@gmail.com</a><br />
+        Phone / WhatsApp: <a href="https://wa.me/5926975031" target="_blank" rel="noopener">+592 697 5031</a>
+      </div>
+    </div>
 
     <!-- Login Panel -->
     <div id="loginPanel" class="panel hidden">
       <h2>Contributor / Admin Login</h2>
-      <div id="loginNotice" class="in-app-alert error hidden"></div>
+      <div id="loginAlert" class="inapp-alert error hidden">
+        <span id="loginAlertText"></span>
+        <button type="button" onclick="hideBanner('loginAlert')">OK</button>
+      </div>
       <input type="text" id="loginName" placeholder="Your Name" autocomplete="name" />
       <input type="password" id="loginPass" placeholder="Access Passcode" />
       <div style="display:flex; gap:10px; align-items:center;">
@@ -497,7 +561,7 @@
     <div id="workspacePanel" class="panel hidden">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
         <h2 style="margin:0;">Logged in as <span id="userDisplay"></span> (<span id="roleDisplay"></span>)</h2>
-        <button class="btn-secondary" id="logoutBtn">Log Out</button>
+        <button class="btn-logout" id="logoutBtn">Log Out</button>
       </div>
 
       <!-- Admin Pending Approvals Dashboard -->
@@ -553,8 +617,11 @@
 
       <textarea id="newExample" rows="2" placeholder="Example sentence or notes (optional)" autocapitalize="none"></textarea>
 
-      <!-- In-App Form Notification Card (replaces duplicate/validation browser alerts) -->
-      <div id="formNotice" class="in-app-alert warning hidden"></div>
+      <!-- In-App Duplicate / Validation Banner (Replaces browser alert) -->
+      <div id="formAlert" class="inapp-alert warning hidden">
+        <span id="formAlertText"></span>
+        <button type="button" onclick="hideBanner('formAlert')">Dismiss</button>
+      </div>
 
       <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
         <button class="btn-primary" id="submitWordBtn">Save Entry</button>
@@ -571,7 +638,6 @@
     </div>
 
     <div class="status-bar">
-      <span id="entryCount">Loading entries...</span>
       <select id="posFilter" style="width:auto; margin:0; padding:6px 10px; font-size:0.9rem;">
         <option value="ALL">All Parts of Speech</option>
       </select>
@@ -600,31 +666,6 @@
     let lastLoggedTerm = "";
 
     // ==========================================
-    // IN-APP NOTIFICATION HELPER (No browser URL alerts)
-    // ==========================================
-    function showNotice(elementId, type, title, message, autoHideMs = 0) {
-      const box = document.getElementById(elementId);
-      if (!box) return;
-      box.className = `in-app-alert ${type}`;
-      box.innerHTML = `
-        <div>
-          <strong>${escapeHtml(title)}</strong><br/>
-          <span>${escapeHtml(message)}</span>
-        </div>
-        <button type="button" class="btn-dismiss" onclick="hideNotice('${elementId}')">Dismiss</button>
-      `;
-      box.classList.remove("hidden");
-      if (autoHideMs > 0) {
-        setTimeout(() => hideNotice(elementId), autoHideMs);
-      }
-    }
-
-    function hideNotice(elementId) {
-      const box = document.getElementById(elementId);
-      if (box) box.classList.add("hidden");
-    }
-
-    // ==========================================
     // INITIALIZATION
     // ==========================================
     document.documentElement.style.setProperty("--font-scale", fontScale);
@@ -637,7 +678,25 @@
     }
 
     // ==========================================
-    // UI CONTROLS (Font Size, Dark Mode, Login)
+    // IN-APP NOTIFICATION HELPERS
+    // ==========================================
+    function showBanner(id, message, type) {
+      const box = document.getElementById(id);
+      const textEl = document.getElementById(id + "Text");
+      if (type) {
+        box.classList.remove("warning", "error");
+        box.classList.add(type);
+      }
+      textEl.textContent = message;
+      box.classList.remove("hidden");
+    }
+
+    function hideBanner(id) {
+      document.getElementById(id).classList.add("hidden");
+    }
+
+    // ==========================================
+    // UI CONTROLS (Font Size, Dark Mode, About, Login)
     // ==========================================
     document.getElementById("fontDownBtn").addEventListener("click", () => {
       fontScale = Math.max(0.8, +(fontScale - 0.1).toFixed(2));
@@ -656,8 +715,18 @@
       localStorage.setItem("carib_dark_mode", document.body.classList.contains("dark"));
     });
 
+    document.getElementById("aboutBtn").addEventListener("click", () => {
+      const approvedTotal = allEntries.filter(e => (e.Status || "Approved").toString().trim().toLowerCase() === "approved").length;
+      document.getElementById("aboutWordCount").textContent = approvedTotal;
+      document.getElementById("aboutPanel").classList.toggle("hidden");
+    });
+
+    document.getElementById("closeAboutBtn").addEventListener("click", () => {
+      document.getElementById("aboutPanel").classList.add("hidden");
+    });
+
     document.getElementById("toggleLoginBtn").addEventListener("click", () => {
-      hideNotice("loginNotice");
+      hideBanner("loginAlert");
       if (currentUser) {
         document.getElementById("workspacePanel").classList.toggle("hidden");
       } else {
@@ -666,7 +735,7 @@
     });
 
     document.getElementById("closeLoginBtn").addEventListener("click", () => {
-      hideNotice("loginNotice");
+      hideBanner("loginAlert");
       document.getElementById("loginPanel").classList.add("hidden");
     });
 
@@ -678,10 +747,9 @@
     function handleLogin() {
       const name = document.getElementById("loginName").value.trim();
       const pass = document.getElementById("loginPass").value.trim();
-      hideNotice("loginNotice");
 
       if (!name) {
-        showNotice("loginNotice", "error", "Name Required", "Please enter your name before unlocking.");
+        showBanner("loginAlert", "Please enter your name.", "error");
         return;
       }
 
@@ -690,10 +758,11 @@
       } else if (pass === CONTRIBUTOR_PASS) {
         currentUser = { name, role: "Contributor" };
       } else {
-        showNotice("loginNotice", "error", "Invalid Passcode", "The passcode entered is incorrect. Please try again.");
+        showBanner("loginAlert", "Invalid passcode. Please try again.", "error");
         return;
       }
 
+      hideBanner("loginAlert");
       document.getElementById("loginPass").value = "";
       document.getElementById("loginPanel").classList.add("hidden");
       document.getElementById("workspacePanel").classList.remove("hidden");
@@ -760,6 +829,9 @@
         document.getElementById("offlineBanner").classList.remove("hidden");
       }
 
+      const approvedTotal = allEntries.filter(e => (e.Status || "Approved").toString().trim().toLowerCase() === "approved").length;
+      document.getElementById("aboutWordCount").textContent = approvedTotal;
+
       populatePosFilter();
       renderEntries();
     }
@@ -813,7 +885,7 @@
         const status = (item.Status || "Approved").toString().trim().toLowerCase();
         const addedBy = (item.AddedBy || "").toString().trim();
 
-        // Visibility rules: public sees Approved; Contributor sees Approved + their own Pending; Admin sees all
+        // Visibility rules
         if (status !== "approved") {
           if (!currentUser) return false;
           if (currentUser.role === "Contributor" && addedBy.toLowerCase() !== currentUser.name.toLowerCase()) {
@@ -837,7 +909,6 @@
         );
       });
 
-      document.getElementById("entryCount").textContent = `${visible.length} ${visible.length === 1 ? "entry" : "entries"} shown`;
       container.innerHTML = "";
 
       visible.forEach(item => {
@@ -860,8 +931,8 @@
       const card = document.createElement("div");
       const status = (item.Status || "Approved").toString().trim();
       const isPending = status.toLowerCase() === "pending";
-      const prefix = isPendingPanel ? "pend" : "main";
       card.className = "entry-card" + (isPending ? " pending-card" : "");
+      const prefix = isPendingPanel ? "pend-" : "main-";
 
       const carib = escapeHtml((item.CARIB || "").toString());
       const english = escapeHtml((item.ENGLISH || "").toString());
@@ -884,7 +955,7 @@
         html += `<div class="example-text">${example}</div>`;
       }
 
-      // Admin sees contributor names, Approve, Edit, and Delete (with inline confirmation bar)
+      // Admin sees contributor names, Approve, Edit, and Delete with inline confirmation
       if (currentUser && currentUser.role === "Admin") {
         html += `
           <div class="admin-meta">
@@ -892,14 +963,14 @@
             <div style="display:flex; gap:8px;">
               ${isPending ? `<button class="btn-approve" onclick="moderateEntry(${item._row}, 'approve')">Approve</button>` : ''}
               <button class="btn-edit" onclick="startEdit(${item._row})">Edit</button>
-              <button class="btn-delete" onclick="promptDelete('${prefix}-${item._row}')">Delete</button>
+              <button class="btn-delete" onclick="promptDelete('${prefix}${item._row}')">Delete</button>
             </div>
           </div>
-          <div id="confirm-${prefix}-${item._row}" class="inline-confirm-bar hidden">
+          <div id="del-confirm-${prefix}${item._row}" class="delete-confirm-bar hidden">
             <span>Delete this entry permanently?</span>
             <div style="display:flex; gap:8px;">
               <button class="btn-delete" onclick="moderateEntry(${item._row}, 'delete')">Yes, Delete</button>
-              <button class="btn-secondary" style="padding:5px 10px; font-size:0.82rem;" onclick="cancelDelete('${prefix}-${item._row}')">Cancel</button>
+              <button class="btn-secondary" style="padding:5px 10px; font-size:0.84rem;" onclick="cancelDelete('${prefix}${item._row}')">Cancel</button>
             </div>
           </div>
         `;
@@ -916,13 +987,13 @@
       return card;
     }
 
-    function promptDelete(uid) {
-      const bar = document.getElementById("confirm-" + uid);
+    function promptDelete(domKey) {
+      const bar = document.getElementById("del-confirm-" + domKey);
       if (bar) bar.classList.remove("hidden");
     }
 
-    function cancelDelete(uid) {
-      const bar = document.getElementById("confirm-" + uid);
+    function cancelDelete(domKey) {
+      const bar = document.getElementById("del-confirm-" + domKey);
       if (bar) bar.classList.add("hidden");
     }
 
@@ -942,7 +1013,7 @@
       const item = allEntries.find(e => e._row === row);
       if (!item) return;
 
-      hideNotice("formNotice");
+      hideBanner("formAlert");
       editingRow = row;
       document.getElementById("workspacePanel").classList.remove("hidden");
       document.getElementById("formHeading").textContent = "Edit Carib Entry";
@@ -971,7 +1042,7 @@
 
     function cancelEdit() {
       editingRow = null;
-      hideNotice("formNotice");
+      hideBanner("formAlert");
       document.getElementById("formHeading").textContent = "Add New Carib Word or Phrase";
       document.getElementById("editingBanner").classList.add("hidden");
       document.getElementById("cancelEditBottomBtn").classList.add("hidden");
@@ -995,6 +1066,7 @@
     document.getElementById("newEnglish").addEventListener("input", checkDuplicateHints);
 
     function checkDuplicateHints() {
+      hideBanner("formAlert");
       const cVal = document.getElementById("newCarib").value.trim().toLowerCase();
       const eVal = document.getElementById("newEnglish").value.trim().toLowerCase();
       const cHint = document.getElementById("caribDupHint");
@@ -1023,7 +1095,7 @@
     // ==========================================
     document.getElementById("submitWordBtn").addEventListener("click", async () => {
       if (!currentUser) return;
-      hideNotice("formNotice");
+      hideBanner("formAlert");
 
       const carib = document.getElementById("newCarib").value.trim();
       const english = document.getElementById("newEnglish").value.trim();
@@ -1032,7 +1104,20 @@
       const statusEl = document.getElementById("submitStatus");
 
       if (!carib || !english) {
-        showNotice("formNotice", "warning", "Missing Information", "Please enter both the Carib word and its English translation.");
+        showBanner("formAlert", "Please enter both the Carib word and its English translation.", "error");
+        return;
+      }
+
+      // Local duplicate check before sending request
+      const localDup = allEntries.find(x =>
+        x._row !== editingRow && (
+          (x.CARIB || "").toString().trim().toLowerCase() === carib.toLowerCase() ||
+          (x.ENGLISH || "").toString().trim().toLowerCase() === english.toLowerCase()
+        )
+      );
+      if (localDup) {
+        showBanner("formAlert", `Duplicate Entry Blocked: "${localDup.CARIB}" (${localDup.ENGLISH}) is already in the dictionary.`, "warning");
+        statusEl.textContent = "Duplicate blocked.";
         return;
       }
 
@@ -1070,31 +1155,20 @@
         const result = await res.json();
 
         if (result.status === "duplicate") {
-          const existingMatch = allEntries.find(x =>
-            x._row !== editingRow &&
-            ((x.CARIB || "").toString().trim().toLowerCase() === carib.toLowerCase() ||
-             (x.ENGLISH || "").toString().trim().toLowerCase() === english.toLowerCase())
-          );
-          const detailMsg = existingMatch
-            ? `"${existingMatch.CARIB}" (${existingMatch.ENGLISH}) is already in the dictionary.`
-            : (result.message || "This word already exists in the dictionary.");
-
-          showNotice("formNotice", "warning", "Duplicate Entry Blocked", detailMsg);
-          statusEl.textContent = "";
+          showBanner("formAlert", result.message || "Duplicate Entry Blocked: This word already exists in the dictionary.", "warning");
+          statusEl.textContent = "Duplicate blocked.";
         } else if (result.status === "approved" || result.status === "pending") {
           cancelEdit();
-          const successTitle = isEdit ? "Entry Updated" : "Entry Saved";
-          const successMsg = isEdit
-            ? (result.status === "approved" ? "Your changes are now live in the dictionary." : "Your edit has been submitted for Admin approval.")
-            : (result.status === "approved" ? "The new word has been published to the dictionary." : "Your word has been submitted for Admin approval.");
-          showNotice("formNotice", "success", successTitle, successMsg, 5000);
+          statusEl.textContent = isEdit
+            ? (result.status === "approved" ? "Entry updated!" : "Edit submitted for Admin approval!")
+            : (result.status === "approved" ? "Added and published!" : "Submitted for Admin approval!");
           await loadDictionary();
         } else {
-          showNotice("formNotice", "error", "Could Not Save", result.message || "An unexpected error occurred.");
+          showBanner("formAlert", "Error: " + (result.message || "Could not save entry."), "error");
           statusEl.textContent = "";
         }
       } catch (err) {
-        showNotice("formNotice", "error", "Network Error", "Could not reach the server. Please check your internet connection.");
+        showBanner("formAlert", "Network error while saving. Please check your connection and try again.", "error");
         statusEl.textContent = "";
       } finally {
         document.getElementById("submitWordBtn").disabled = false;
@@ -1111,11 +1185,9 @@
           body: JSON.stringify({ action, row })
         });
         if (editingRow === row) cancelEdit();
-        const msg = action === "delete" ? "Entry permanently deleted." : "Entry approved and published.";
-        showNotice("globalNotice", "success", action === "delete" ? "Deleted" : "Approved", msg, 4000);
         await loadDictionary();
       } catch (err) {
-        showNotice("globalNotice", "error", "Action Failed", "Could not update entry. Please check your internet connection.");
+        showBanner("formAlert", "Action failed. Please check your internet connection.", "error");
       }
     }
 
