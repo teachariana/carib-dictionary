@@ -381,6 +381,87 @@
       border-color: #3b82f6;
       color: #bfdbfe;
     }
+
+    /* Clean In-App Notification Banners & Confirmations (Replaces browser alert/confirm URL popups) */
+    .in-app-alert {
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      font-size: 0.94rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .in-app-alert.warning {
+      background: #fffbeb;
+      border: 1px solid #f59e0b;
+      color: #92400e;
+    }
+
+    body.dark .in-app-alert.warning {
+      background: #2e2412;
+      border-color: #d97706;
+      color: #fcd34d;
+    }
+
+    .in-app-alert.error {
+      background: #fef2f2;
+      border: 1px solid #ef4444;
+      color: #991b1b;
+    }
+
+    body.dark .in-app-alert.error {
+      background: #2c1616;
+      border-color: #dc2626;
+      color: #fca5a5;
+    }
+
+    .in-app-alert.success {
+      background: #ecfdf5;
+      border: 1px solid #10b981;
+      color: #065f46;
+    }
+
+    body.dark .in-app-alert.success {
+      background: #132a23;
+      border-color: #059669;
+      color: #6ee7b7;
+    }
+
+    .btn-dismiss {
+      background: transparent;
+      border: 1px solid currentColor;
+      color: inherit;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .inline-confirm-bar {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      background: #fef2f2;
+      border: 1px solid #fca5a5;
+      color: #991b1b;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.88rem;
+    }
+
+    body.dark .inline-confirm-bar {
+      background: #2c1616;
+      border-color: #b91c1c;
+      color: #fecaca;
+    }
   </style>
 </head>
 <body>
@@ -397,9 +478,13 @@
 
   <div class="container">
 
+    <!-- Global Toast / Notification Area (for network/moderation messages) -->
+    <div id="globalNotice" class="in-app-alert hidden"></div>
+
     <!-- Login Panel -->
     <div id="loginPanel" class="panel hidden">
       <h2>Contributor / Admin Login</h2>
+      <div id="loginNotice" class="in-app-alert error hidden"></div>
       <input type="text" id="loginName" placeholder="Your Name" autocomplete="name" />
       <input type="password" id="loginPass" placeholder="Access Passcode" />
       <div style="display:flex; gap:10px; align-items:center;">
@@ -468,6 +553,9 @@
 
       <textarea id="newExample" rows="2" placeholder="Example sentence or notes (optional)" autocapitalize="none"></textarea>
 
+      <!-- In-App Form Notification Card (replaces duplicate/validation browser alerts) -->
+      <div id="formNotice" class="in-app-alert warning hidden"></div>
+
       <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
         <button class="btn-primary" id="submitWordBtn">Save Entry</button>
         <button class="btn-secondary hidden" id="cancelEditBottomBtn">Cancel Edit</button>
@@ -512,6 +600,31 @@
     let lastLoggedTerm = "";
 
     // ==========================================
+    // IN-APP NOTIFICATION HELPER (No browser URL alerts)
+    // ==========================================
+    function showNotice(elementId, type, title, message, autoHideMs = 0) {
+      const box = document.getElementById(elementId);
+      if (!box) return;
+      box.className = `in-app-alert ${type}`;
+      box.innerHTML = `
+        <div>
+          <strong>${escapeHtml(title)}</strong><br/>
+          <span>${escapeHtml(message)}</span>
+        </div>
+        <button type="button" class="btn-dismiss" onclick="hideNotice('${elementId}')">Dismiss</button>
+      `;
+      box.classList.remove("hidden");
+      if (autoHideMs > 0) {
+        setTimeout(() => hideNotice(elementId), autoHideMs);
+      }
+    }
+
+    function hideNotice(elementId) {
+      const box = document.getElementById(elementId);
+      if (box) box.classList.add("hidden");
+    }
+
+    // ==========================================
     // INITIALIZATION
     // ==========================================
     document.documentElement.style.setProperty("--font-scale", fontScale);
@@ -544,6 +657,7 @@
     });
 
     document.getElementById("toggleLoginBtn").addEventListener("click", () => {
+      hideNotice("loginNotice");
       if (currentUser) {
         document.getElementById("workspacePanel").classList.toggle("hidden");
       } else {
@@ -552,6 +666,7 @@
     });
 
     document.getElementById("closeLoginBtn").addEventListener("click", () => {
+      hideNotice("loginNotice");
       document.getElementById("loginPanel").classList.add("hidden");
     });
 
@@ -563,9 +678,10 @@
     function handleLogin() {
       const name = document.getElementById("loginName").value.trim();
       const pass = document.getElementById("loginPass").value.trim();
+      hideNotice("loginNotice");
 
       if (!name) {
-        alert("Please enter your name.");
+        showNotice("loginNotice", "error", "Name Required", "Please enter your name before unlocking.");
         return;
       }
 
@@ -574,7 +690,7 @@
       } else if (pass === CONTRIBUTOR_PASS) {
         currentUser = { name, role: "Contributor" };
       } else {
-        alert("Invalid passcode.");
+        showNotice("loginNotice", "error", "Invalid Passcode", "The passcode entered is incorrect. Please try again.");
         return;
       }
 
@@ -744,6 +860,7 @@
       const card = document.createElement("div");
       const status = (item.Status || "Approved").toString().trim();
       const isPending = status.toLowerCase() === "pending";
+      const prefix = isPendingPanel ? "pend" : "main";
       card.className = "entry-card" + (isPending ? " pending-card" : "");
 
       const carib = escapeHtml((item.CARIB || "").toString());
@@ -767,7 +884,7 @@
         html += `<div class="example-text">${example}</div>`;
       }
 
-      // Admin sees contributor names, Approve, Edit, and Delete
+      // Admin sees contributor names, Approve, Edit, and Delete (with inline confirmation bar)
       if (currentUser && currentUser.role === "Admin") {
         html += `
           <div class="admin-meta">
@@ -775,7 +892,14 @@
             <div style="display:flex; gap:8px;">
               ${isPending ? `<button class="btn-approve" onclick="moderateEntry(${item._row}, 'approve')">Approve</button>` : ''}
               <button class="btn-edit" onclick="startEdit(${item._row})">Edit</button>
-              <button class="btn-delete" onclick="moderateEntry(${item._row}, 'delete')">Delete</button>
+              <button class="btn-delete" onclick="promptDelete('${prefix}-${item._row}')">Delete</button>
+            </div>
+          </div>
+          <div id="confirm-${prefix}-${item._row}" class="inline-confirm-bar hidden">
+            <span>Delete this entry permanently?</span>
+            <div style="display:flex; gap:8px;">
+              <button class="btn-delete" onclick="moderateEntry(${item._row}, 'delete')">Yes, Delete</button>
+              <button class="btn-secondary" style="padding:5px 10px; font-size:0.82rem;" onclick="cancelDelete('${prefix}-${item._row}')">Cancel</button>
             </div>
           </div>
         `;
@@ -790,6 +914,16 @@
 
       card.innerHTML = html;
       return card;
+    }
+
+    function promptDelete(uid) {
+      const bar = document.getElementById("confirm-" + uid);
+      if (bar) bar.classList.remove("hidden");
+    }
+
+    function cancelDelete(uid) {
+      const bar = document.getElementById("confirm-" + uid);
+      if (bar) bar.classList.add("hidden");
     }
 
     function escapeHtml(str) {
@@ -808,6 +942,7 @@
       const item = allEntries.find(e => e._row === row);
       if (!item) return;
 
+      hideNotice("formNotice");
       editingRow = row;
       document.getElementById("workspacePanel").classList.remove("hidden");
       document.getElementById("formHeading").textContent = "Edit Carib Entry";
@@ -836,6 +971,7 @@
 
     function cancelEdit() {
       editingRow = null;
+      hideNotice("formNotice");
       document.getElementById("formHeading").textContent = "Add New Carib Word or Phrase";
       document.getElementById("editingBanner").classList.add("hidden");
       document.getElementById("cancelEditBottomBtn").classList.add("hidden");
@@ -887,6 +1023,7 @@
     // ==========================================
     document.getElementById("submitWordBtn").addEventListener("click", async () => {
       if (!currentUser) return;
+      hideNotice("formNotice");
 
       const carib = document.getElementById("newCarib").value.trim();
       const english = document.getElementById("newEnglish").value.trim();
@@ -895,7 +1032,7 @@
       const statusEl = document.getElementById("submitStatus");
 
       if (!carib || !english) {
-        alert("Please enter both the Carib word and its English translation.");
+        showNotice("formNotice", "warning", "Missing Information", "Please enter both the Carib word and its English translation.");
         return;
       }
 
@@ -933,19 +1070,32 @@
         const result = await res.json();
 
         if (result.status === "duplicate") {
-          alert(result.message || "This word already exists in the dictionary.");
-          statusEl.textContent = "Duplicate blocked.";
+          const existingMatch = allEntries.find(x =>
+            x._row !== editingRow &&
+            ((x.CARIB || "").toString().trim().toLowerCase() === carib.toLowerCase() ||
+             (x.ENGLISH || "").toString().trim().toLowerCase() === english.toLowerCase())
+          );
+          const detailMsg = existingMatch
+            ? `"${existingMatch.CARIB}" (${existingMatch.ENGLISH}) is already in the dictionary.`
+            : (result.message || "This word already exists in the dictionary.");
+
+          showNotice("formNotice", "warning", "Duplicate Entry Blocked", detailMsg);
+          statusEl.textContent = "";
         } else if (result.status === "approved" || result.status === "pending") {
           cancelEdit();
-          statusEl.textContent = isEdit
-            ? (result.status === "approved" ? "Entry updated!" : "Edit submitted for Admin approval!")
-            : (result.status === "approved" ? "Added and published!" : "Submitted for Admin approval!");
+          const successTitle = isEdit ? "Entry Updated" : "Entry Saved";
+          const successMsg = isEdit
+            ? (result.status === "approved" ? "Your changes are now live in the dictionary." : "Your edit has been submitted for Admin approval.")
+            : (result.status === "approved" ? "The new word has been published to the dictionary." : "Your word has been submitted for Admin approval.");
+          showNotice("formNotice", "success", successTitle, successMsg, 5000);
           await loadDictionary();
         } else {
-          statusEl.textContent = "Error: " + (result.message || "Could not save.");
+          showNotice("formNotice", "error", "Could Not Save", result.message || "An unexpected error occurred.");
+          statusEl.textContent = "";
         }
       } catch (err) {
-        statusEl.textContent = "Network error while saving.";
+        showNotice("formNotice", "error", "Network Error", "Could not reach the server. Please check your internet connection.");
+        statusEl.textContent = "";
       } finally {
         document.getElementById("submitWordBtn").disabled = false;
       }
@@ -953,7 +1103,6 @@
 
     async function moderateEntry(row, action) {
       if (!currentUser || currentUser.role !== "Admin") return;
-      if (action === "delete" && !confirm("Delete this entry permanently?")) return;
 
       try {
         await fetch(SCRIPT_URL, {
@@ -962,9 +1111,11 @@
           body: JSON.stringify({ action, row })
         });
         if (editingRow === row) cancelEdit();
+        const msg = action === "delete" ? "Entry permanently deleted." : "Entry approved and published.";
+        showNotice("globalNotice", "success", action === "delete" ? "Deleted" : "Approved", msg, 4000);
         await loadDictionary();
       } catch (err) {
-        alert("Action failed. Please check your connection.");
+        showNotice("globalNotice", "error", "Action Failed", "Could not update entry. Please check your internet connection.");
       }
     }
 
