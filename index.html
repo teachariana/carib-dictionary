@@ -46,6 +46,7 @@
       --badge-text: #9be0ce;
       --pending-bg: #2d2616;
       --pending-border: #8a6d2f;
+      --edit-btn: #3b82f6;
     }
 
     * {
@@ -361,6 +362,25 @@
     .form-row > * {
       flex: 1 1 200px;
     }
+
+    .editing-banner {
+      background: #eff6ff;
+      border: 1px solid #93c5fd;
+      color: #1e3a8a;
+      padding: 8px 12px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    body.dark .editing-banner {
+      background: #1e293b;
+      border-color: #3b82f6;
+      color: #bfdbfe;
+    }
   </style>
 </head>
 <body>
@@ -370,7 +390,7 @@
     <div class="header-controls">
       <button class="btn-header" id="fontDownBtn" title="Decrease text size">A-</button>
       <button class="btn-header" id="fontUpBtn" title="Increase text size">A+</button>
-      <button class="btn-header" id="darkModeBtn" title="Toggle Dark Mode">🌓</button>
+      <button class="btn-header" id="darkModeBtn" title="Toggle Dark Mode">&#127763;</button>
       <button class="btn-header" id="toggleLoginBtn">+ Contribute / Login</button>
     </div>
   </header>
@@ -404,6 +424,11 @@
       <!-- Add / Edit Word Form -->
       <h3 id="formHeading" style="margin:0 0 10px; font-size:1.05rem;">Add New Carib Word or Phrase</h3>
 
+      <div id="editingBanner" class="editing-banner hidden">
+        <span>Editing existing entry</span>
+        <button type="button" class="btn-secondary" id="cancelEditBtn" style="padding:4px 10px; font-size:0.85rem;">Cancel Edit</button>
+      </div>
+
       <div class="accent-bar">
         <span>Insert character:</span>
         <button type="button" class="accent-btn" data-char="ï">ï</button>
@@ -414,6 +439,8 @@
         <button type="button" class="accent-btn" data-char="ó">ó</button>
         <button type="button" class="accent-btn" data-char="ú">ú</button>
         <button type="button" class="accent-btn" data-char="ñ">ñ</button>
+        <button type="button" class="accent-btn" data-char="è">è</button>
+        <button type="button" class="accent-btn" data-char="ò">ò</button>
       </div>
 
       <div class="form-row">
@@ -439,17 +466,17 @@
         <option value="other">other</option>
       </select>
 
-      <textarea id="newExample" rows="2" placeholder="Example sentence or usage notes (optional)"></textarea>
+      <textarea id="newExample" rows="2" placeholder="Example sentence or notes (optional)" autocapitalize="none"></textarea>
 
-      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
         <button class="btn-primary" id="submitWordBtn">Save Entry</button>
-        <button type="button" class="btn-secondary hidden" id="cancelEditBtn">Cancel Edit</button>
+        <button class="btn-secondary hidden" id="cancelEditBottomBtn">Cancel Edit</button>
         <span id="submitStatus" style="font-size:0.92rem; color:var(--muted);"></span>
       </div>
     </div>
 
     <!-- Search Bar -->
-    <input type="text" id="searchInput" class="search-box" placeholder="Search Carib or English words..." />
+    <input type="text" id="searchInput" class="search-box" placeholder="Search Carib or English words..." autocapitalize="none" autocomplete="off" />
 
     <div id="offlineBanner" class="offline-banner hidden">
       Offline mode: showing cached entries.
@@ -462,9 +489,7 @@
       </select>
     </div>
 
-    <!-- Dictionary Results -->
     <div id="entriesContainer"></div>
-
   </div>
 
   <script>
@@ -481,7 +506,7 @@
     // ==========================================
     let allEntries = [];
     let currentUser = null; // { name: string, role: 'Admin' | 'Contributor' }
-    let editingRow = null;  // _row number when editing an existing entry
+    let editingRow = null; // Google Sheet row number when editing, or null
     let fontScale = parseFloat(localStorage.getItem("carib_font_scale")) || 1;
     let searchLogTimer = null;
     let lastLoggedTerm = "";
@@ -570,7 +595,7 @@
     }
 
     document.getElementById("logoutBtn").addEventListener("click", () => {
-      cancelEditing();
+      cancelEdit();
       currentUser = null;
       document.getElementById("workspacePanel").classList.add("hidden");
       document.getElementById("adminPendingSection").classList.add("hidden");
@@ -578,7 +603,7 @@
       renderEntries();
     });
 
-    // Accent character insertion into focused input
+    // Accent character insertion into focused input (defaults to Carib field)
     let activeInput = document.getElementById("newCarib");
     ["newCarib", "newEnglish", "newExample", "searchInput"].forEach(id => {
       document.getElementById(id).addEventListener("focus", (e) => {
@@ -663,8 +688,7 @@
           : "";
 
         pendingItems.forEach(item => {
-          const card = buildEntryCard(item);
-          pendingList.appendChild(card);
+          pendingList.appendChild(buildEntryCard(item, true));
         });
       }
 
@@ -673,7 +697,7 @@
         const status = (item.Status || "Approved").toString().trim().toLowerCase();
         const addedBy = (item.AddedBy || "").toString().trim();
 
-        // Visibility rules
+        // Visibility rules: public sees Approved; Contributor sees Approved + their own Pending; Admin sees all
         if (status !== "approved") {
           if (!currentUser) return false;
           if (currentUser.role === "Contributor" && addedBy.toLowerCase() !== currentUser.name.toLowerCase()) {
@@ -701,7 +725,7 @@
       container.innerHTML = "";
 
       visible.forEach(item => {
-        container.appendChild(buildEntryCard(item));
+        container.appendChild(buildEntryCard(item, false));
       });
 
       // Debounced Public Search Logging (2.5 seconds after typing stops)
@@ -716,7 +740,7 @@
       }
     }
 
-    function buildEntryCard(item) {
+    function buildEntryCard(item, isPendingPanel) {
       const card = document.createElement("div");
       const status = (item.Status || "Approved").toString().trim();
       const isPending = status.toLowerCase() === "pending";
@@ -726,8 +750,7 @@
       const english = escapeHtml((item.ENGLISH || "").toString());
       const pos = escapeHtml((item.PartOfSpeech || "").toString());
       const example = escapeHtml((item.EXAMPLE || "").toString());
-      const addedByRaw = (item.AddedBy || "").toString().trim();
-      const addedBy = escapeHtml(addedByRaw);
+      const addedBy = escapeHtml((item.AddedBy || "").toString());
 
       let html = `
         <div class="entry-header">
@@ -744,7 +767,7 @@
         html += `<div class="example-text">${example}</div>`;
       }
 
-      // Admin sees contributor names, Approve, Edit, and Delete on all entries
+      // Admin sees contributor names, Approve, Edit, and Delete
       if (currentUser && currentUser.role === "Admin") {
         html += `
           <div class="admin-meta">
@@ -756,18 +779,11 @@
             </div>
           </div>
         `;
-      } else if (
-        currentUser &&
-        currentUser.role === "Contributor" &&
-        addedByRaw.toLowerCase() === currentUser.name.toLowerCase()
-      ) {
-        // Contributors can edit their own entries
+      } else if (currentUser && currentUser.role === "Contributor") {
+        // All Contributors see Edit button (edits go to Pending for Admin approval; contributor names stay hidden)
         html += `
-          <div class="admin-meta">
-            <span>Your submission</span>
-            <div style="display:flex; gap:8px;">
-              <button class="btn-edit" onclick="startEdit(${item._row})">Edit</button>
-            </div>
+          <div class="admin-meta" style="justify-content:flex-end;">
+            <button class="btn-edit" onclick="startEdit(${item._row})">Edit</button>
           </div>
         `;
       }
@@ -794,44 +810,47 @@
 
       editingRow = row;
       document.getElementById("workspacePanel").classList.remove("hidden");
-      document.getElementById("formHeading").textContent = "Editing Entry: " + (item.CARIB || "");
+      document.getElementById("formHeading").textContent = "Edit Carib Entry";
+      document.getElementById("editingBanner").classList.remove("hidden");
+      document.getElementById("cancelEditBottomBtn").classList.remove("hidden");
+      document.getElementById("submitWordBtn").textContent = "Update Entry";
+      document.getElementById("submitStatus").textContent = "";
+
       document.getElementById("newCarib").value = (item.CARIB || "").toString();
       document.getElementById("newEnglish").value = (item.ENGLISH || "").toString();
+      document.getElementById("newExample").value = (item.EXAMPLE || "").toString();
 
       const posSelect = document.getElementById("newPos");
       const itemPos = (item.PartOfSpeech || "noun").toString().trim();
-      if (![...posSelect.options].some(o => o.value === itemPos) && itemPos) {
+      if (![...posSelect.options].some(o => o.value === itemPos)) {
         const opt = document.createElement("option");
         opt.value = itemPos;
         opt.textContent = itemPos;
         posSelect.appendChild(opt);
       }
-      posSelect.value = itemPos || "noun";
-
-      document.getElementById("newExample").value = (item.EXAMPLE || "").toString();
-      document.getElementById("submitWordBtn").textContent = "Update Entry";
-      document.getElementById("cancelEditBtn").classList.remove("hidden");
-      document.getElementById("submitStatus").textContent = "";
+      posSelect.value = itemPos;
 
       checkDuplicateHints();
       document.getElementById("workspacePanel").scrollIntoView({ behavior: "smooth" });
     }
 
-    function cancelEditing() {
+    function cancelEdit() {
       editingRow = null;
       document.getElementById("formHeading").textContent = "Add New Carib Word or Phrase";
+      document.getElementById("editingBanner").classList.add("hidden");
+      document.getElementById("cancelEditBottomBtn").classList.add("hidden");
+      document.getElementById("submitWordBtn").textContent = "Save Entry";
       document.getElementById("newCarib").value = "";
       document.getElementById("newEnglish").value = "";
-      document.getElementById("newPos").value = "noun";
       document.getElementById("newExample").value = "";
-      document.getElementById("submitWordBtn").textContent = "Save Entry";
-      document.getElementById("cancelEditBtn").classList.add("hidden");
+      document.getElementById("newPos").value = "noun";
       document.getElementById("caribDupHint").classList.add("hidden");
       document.getElementById("englishDupHint").classList.add("hidden");
       document.getElementById("submitStatus").textContent = "";
     }
 
-    document.getElementById("cancelEditBtn").addEventListener("click", cancelEditing);
+    document.getElementById("cancelEditBtn").addEventListener("click", cancelEdit);
+    document.getElementById("cancelEditBottomBtn").addEventListener("click", cancelEdit);
 
     // ==========================================
     // DUPLICATE CHECK PREVIEW WHILE TYPING
@@ -864,7 +883,7 @@
     }
 
     // ==========================================
-    // SUBMIT NEW OR EDITED WORD & ADMIN MODERATION
+    // SUBMIT NEW OR EDITED WORD & MODERATION
     // ==========================================
     document.getElementById("submitWordBtn").addEventListener("click", async () => {
       if (!currentUser) return;
@@ -893,6 +912,7 @@
               english,
               partOfSpeech,
               example,
+              contributor: currentUser.name,
               role: currentUser.role
             }
           : {
@@ -916,9 +936,9 @@
           alert(result.message || "This word already exists in the dictionary.");
           statusEl.textContent = "Duplicate blocked.";
         } else if (result.status === "approved" || result.status === "pending") {
-          cancelEditing();
+          cancelEdit();
           statusEl.textContent = isEdit
-            ? (result.status === "approved" ? "Entry updated!" : "Updated and sent for Admin approval!")
+            ? (result.status === "approved" ? "Entry updated!" : "Edit submitted for Admin approval!")
             : (result.status === "approved" ? "Added and published!" : "Submitted for Admin approval!");
           await loadDictionary();
         } else {
@@ -941,7 +961,7 @@
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({ action, row })
         });
-        if (editingRow === row) cancelEditing();
+        if (editingRow === row) cancelEdit();
         await loadDictionary();
       } catch (err) {
         alert("Action failed. Please check your connection.");
